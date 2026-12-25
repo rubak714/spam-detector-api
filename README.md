@@ -1,11 +1,26 @@
-# Spam Detector API
+# 📩 Spam Detector API
 
-Send it a text message and it says whether the message is spam, and which words made it think so.
-It catches 109 of 120 spam messages it has never seen and wrongly flags 1 of 901 normal ones.
+**Send it a text message. It tells you whether it is spam, and which words gave it away.**
+
+[![CI](https://github.com/rubak714/spam-detector-api/actions/workflows/ci.yml/badge.svg)](https://github.com/rubak714/spam-detector-api/actions/workflows/ci.yml)
 
 ![The demo page marks the words that pushed a message towards spam](docs/demo.png)
 
 Built with Python, scikit-learn, FastAPI and Docker.
+[Run it](#run-it) · [Results](#results) · [Limits](#limits) · [How this was built, honestly](#how-this-was-built-honestly)
+
+## 👋 Hi, I am Rubaiya
+
+I have a Master's degree in IT, I am based in Germany, and I am passionate about machine learning
+and IT infrastructure. This project has a bit of both: a small model, and the API and container
+that let other software use it.
+
+On 1,021 messages it had never seen, it caught **109 of 120 spam messages** and wrongly flagged
+**1 of 901 normal ones**. It also gets some things wrong, and those are listed under
+[Limits](#limits).
+
+> **Before you read on:** Claude, an AI assistant, wrote the code, tests and docs here.
+> [Who did what](#how-this-was-built-honestly) is further down.
 
 ## Run it
 
@@ -95,6 +110,23 @@ The full output is in [reports/metrics.json](reports/metrics.json).
   0.80. Real use would need recent messages of both kinds in the training data.
 - Spam that reads like a normal message ("Sorry I missed your call let's talk when you have the
   time. I'm on 07090201529") accounts for much of what it misses.
+
+## How this was built (honestly)
+
+The idea comes from a list of weekend coding projects. I chose it, asked for a more advanced version
+than the list described, and had Claude build it.
+
+| Job | Claude | Me |
+| --- | :---: | :---: |
+| Picked the project and asked for more than the basic version | | ✅ |
+| Chose the coding guidelines in [CLAUDE.md](CLAUDE.md) | | ✅ |
+| Asked for an open record of who did what | | ✅ |
+| Chose the upgrades: word scores, demo page, near-copy removal, tuned threshold | ✅ | |
+| Wrote the code, tests, Dockerfile and docs | ✅ | |
+| Trained the model and ran the tests and container behind the numbers above | ✅ | |
+| Owns this repository | | ✅ |
+
+The longer version is in [docs/how-this-was-built.md](docs/how-this-was-built.md).
 
 ## Tests
 
