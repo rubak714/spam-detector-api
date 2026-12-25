@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spam Detector</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --bg:#f6f7f8; --card:#fff; --ink:#1b2126; --soft:#5a6670; --line:#d5dbe0; --spam:196,60,40; --ham:20,120,130; --act:#1b2126; --act-ink:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14181b; --card:#1d2327; --ink:#e8ecef; --soft:#9aa7b1; --line:#364047; --spam:240,110,85; --ham:80,185,195; --act:#e8ecef; --act-ink:#14181b; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 48px 16px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  p { margin: 0; }
+  .soft { color: var(--soft); }
+  form, #result { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin-top: 24px; }
+  label { display: block; font-weight: 600; margin-bottom: 8px; }
+  textarea { width: 100%; min-height: 96px; padding: 10px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; resize: vertical; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: none; color: inherit; cursor: pointer; }
+  button[type=submit] { background: var(--act); color: var(--act-ink); border-color: var(--act); }
+  :focus-visible { outline: 2px solid rgb(var(--ham)); outline-offset: 2px; }
+  #verdict { font-size: 22px; font-weight: 700; }
+  .spam { color: rgb(var(--spam)); } .ham { color: rgb(var(--ham)); }
+  #message { margin: 16px 0; font-size: 18px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+  mark { color: inherit; border-radius: 3px; padding: 2px 1px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Spam detector</h1>
+  <p class="soft">Paste a text message to see the verdict and the words behind it.</p>
+  <form id="form">
+    <label for="text">Message</label>
+    <textarea id="text" maxlength="2000" required></textarea>
+    <div class="row">
+      <button type="submit">Check message</button>
+      <button type="button" data-example="WINNER! You have been selected for a £1000 cash prize. To claim call 09061701461 now, or text WIN to 87121">Spam example</button>
+      <button type="button" data-example="Running late, the train is stuck again. Can you order for me? I'll call when I'm close">Normal example</button>
+    </div>
+  </form>
+  <section id="result" aria-live="polite" hidden>
+    <p id="verdict"></p>
+    <p id="detail" class="soft"></p>
+    <p id="message"></p>
+    <p id="key" class="soft"><mark style="background:rgba(var(--spam),.4)">Red</mark> words push towards spam, <mark style="background:rgba(var(--ham),.4)">teal</mark> words push away. Hover for the score.</p>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const percent = (p) => (p * 100).toFixed(1) + "%";
+
+function show(verdict, kind, detail) {
+  $("verdict").textContent = verdict;
+  $("verdict").className = kind;
+  $("detail").textContent = detail;
+  $("message").replaceChildren();
+  $("key").hidden = kind === "";
+  $("result").hidden = false;
+}
+
+function highlight(chars, words) {
+  const strongest = Math.max(...words.map((w) => Math.abs(w.score)), 1e-9);
+  let position = 0;
+  for (const w of words) {
+    const mark = document.createElement("mark");
+    mark.textContent = chars.slice(w.start, w.end).join("");
+    mark.title = (w.score > 0 ? "+" : "") + w.score.toFixed(2);
+    mark.style.background = `rgba(var(--${w.score > 0 ? "spam" : "ham"}), ${(0.6 * Math.abs(w.score) / strongest).toFixed(2)})`;
+    $("message").append(chars.slice(position, w.start).join(""), mark);
+    position = w.end;
+  }
+  $("message").append(chars.slice(position).join(""));
+}
+
+$("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  try {
+    const response = await fetch("predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: $("text").value }),
+    });
+    if (response.status === 422) return show("Enter a message of 1 to 2,000 characters.", "", "");
+    if (!response.ok) throw new Error(response.status);
+    const p = await response.json();
+    show(p.label === "spam" ? "Spam" : "Not spam", p.label,
+      `Spam probability ${percent(p.spam_probability)}. Called spam from ${percent(p.threshold)}.`);
+    // The API counts Unicode characters, JavaScript counts UTF-16 units: split by character.
+    highlight(Array.from(p.text), p.words);
+  } catch {
+    show("The check failed. Is the server still running?", "", "");
+  }
+});
+
+document.querySelectorAll("[data-example]").forEach((button) =>
+  button.addEventListener("click", () => { $("text").value = button.dataset.example; $("form").requestSubmit(); }));
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t spam-detector-api .
+      - name: Start the container and ask it about a message
+        run: |
+          docker run -d --name api -p 8000:8000 spam-detector-api
+          curl --retry 10 --retry-delay 1 --retry-all-errors -fsS localhost:8000/health
+          curl -fsS localhost:8000/predict -H 'Content-Type: application/json' \
+            -d '{"text":"WINNER! Claim your £1000 prize now, call 09061701461"}' | grep '"label":"spam"'

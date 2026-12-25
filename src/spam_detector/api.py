@@ -1,0 +1,119 @@
+"""HTTP API around the trained model."""
+
+import os
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Annotated, Literal
+
+from fastapi import Depends, FastAPI, Request
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field, StringConstraints
+
+from .model import MODEL_PATH, SpamModel, load_model
+
+STATIC = Path(__file__).parent / "static"
+MAX_BATCH = 100
+
+Message = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+
+
+class PredictRequest(BaseModel):
+    text: Message = Field(examples=["WINNER! Claim your £1000 prize now, call 09061701461"])
+
+
+class BatchRequest(BaseModel):
+    texts: Annotated[list[Message], Field(min_length=1, max_length=MAX_BATCH)]
+
+
+class Word(BaseModel):
+    text: str
+    start: int = Field(description="Offset of the word in `text` of the response")
+    end: int
+    score: float = Field(description="Push on the log-odds: above 0 towards spam, below 0 away")
+
+
+class Prediction(BaseModel):
+    text: str = Field(description="The message as scored, without surrounding whitespace")
+    label: Literal["spam", "ham"]
+    spam_probability: float
+    threshold: float = Field(description="Messages at or above this probability are called spam")
+
+
+class ExplainedPrediction(Prediction):
+    spam_words: list[str] = Field(description="Words that pushed towards spam, strongest first")
+    baseline: float = Field(description="Log-odds before any word; add word scores for the total")
+    words: list[Word]
+
+
+class BatchResponse(BaseModel):
+    predictions: list[Prediction]
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    app.state.model = load_model(Path(os.environ.get("MODEL_PATH", MODEL_PATH)))
+    yield
+
+
+app = FastAPI(
+    title="Spam Detector API",
+    version="1.0.0",
+    description="Says whether a text message is spam, and which words made it think so.",
+    lifespan=lifespan,
+)
+
+
+def get_model(request: Request) -> SpamModel:
+    return request.app.state.model
+
+
+Model = Annotated[SpamModel, Depends(get_model)]
+
+
+def classify(model: SpamModel, texts: list[str]) -> list[Prediction]:
+    return [
+        Prediction(
+            text=text,
+            label="spam" if probability >= model.threshold else "ham",
+            spam_probability=probability,
+            threshold=model.threshold,
+        )
+        for text, probability in zip(texts, model.probabilities(texts), strict=True)
+    ]
+
+
+@app.post("/predict")
+def predict(body: PredictRequest, model: Model) -> ExplainedPrediction:
+    [prediction] = classify(model, [body.text])
+    explanation = model.explain(body.text)
+    strongest = sorted(explanation.words, key=lambda w: w.score, reverse=True)
+    # dict.fromkeys drops repeats while keeping the order.
+    spam_words = list(dict.fromkeys(w.text.lower() for w in strongest if w.score > 0))[:5]
+    return ExplainedPrediction(
+        **prediction.model_dump(),
+        spam_words=spam_words,
+        baseline=explanation.baseline,
+        words=[Word(**vars(w)) for w in explanation.words],
+    )
+
+
+@app.post("/predict/batch")
+def predict_batch(body: BatchRequest, model: Model) -> BatchResponse:
+    return BatchResponse(predictions=classify(model, body.texts))
+
+
+@app.get("/metrics")
+def metrics(model: Model) -> dict:
+    """How the loaded model was chosen and how it scored on unseen messages."""
+    return model.metrics
+
+
+@app.get("/health")
+def health(model: Model) -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/", include_in_schema=False)
+def demo() -> FileResponse:
+    return FileResponse(STATIC / "index.html")

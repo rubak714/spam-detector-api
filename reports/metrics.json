@@ -1,0 +1,70 @@
+{
+  "data": {
+    "raw_messages": 5574,
+    "raw_spam_share": 0.134,
+    "after_deduplication": 5101,
+    "train_messages": 4080,
+    "train_spam_share": 0.1174,
+    "test_messages": 1021,
+    "test_spam_share": 0.1175
+  },
+  "cross_validation": {
+    "scikit-learn default words": {
+      "average_precision": 0.9692,
+      "best_params": {
+        "classifier__alpha": 0.1,
+        "tfidf__min_df": 1
+      }
+    },
+    "tokens": {
+      "average_precision": 0.9825,
+      "best_params": {
+        "classifier__alpha": 0.1,
+        "tfidf__min_df": 2
+      }
+    },
+    "tokens and pairs": {
+      "average_precision": 0.9822,
+      "best_params": {
+        "classifier__alpha": 0.01,
+        "tfidf__min_df": 2
+      }
+    }
+  },
+  "chosen_model": "tokens",
+  "target_precision": 0.99,
+  "threshold": 0.5316,
+  "test": {
+    "average_precision": 0.9837,
+    "never_spam_baseline": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 0.8825,
+      "spam_caught": 0,
+      "spam_missed": 120,
+      "false_alarms": 0,
+      "ham_passed": 901
+    },
+    "default_threshold_0.5": {
+      "precision": 0.982,
+      "recall": 0.9083,
+      "f1": 0.9437,
+      "accuracy": 0.9873,
+      "spam_caught": 109,
+      "spam_missed": 11,
+      "false_alarms": 2,
+      "ham_passed": 899
+    },
+    "chosen_threshold": {
+      "precision": 0.9909,
+      "recall": 0.9083,
+      "f1": 0.9478,
+      "accuracy": 0.9882,
+      "spam_caught": 109,
+      "spam_missed": 11,
+      "false_alarms": 1,
+      "ham_passed": 900
+    }
+  }
+}
