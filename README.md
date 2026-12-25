@@ -15,16 +15,17 @@ I have a Master's degree in IT, I am based in Germany, and I am passionate about
 and IT infrastructure. This project has a bit of both: a small model, and the API and container
 that let other software use it.
 
-On 1,021 messages it had never seen, it caught **109 of 120 spam messages** and wrongly flagged
-**1 of 901 normal ones**. It also gets some things wrong, and those are listed under
-[Limits](#limits).
+The first version learned only from messages published in 2011. It missed most modern scams and
+flagged real verification codes. This version also learns from newer messages. On ones it had never
+seen, it catches **91% of reported modern scams**, up from 75%. It still gets things wrong, and
+[Limits](#limits) says where.
 
 > **Before you read on:** Claude, an AI assistant, wrote the code, tests and docs here.
 > [Who did what](#how-this-was-built-honestly) is further down.
 
 ## Run it
 
-With Docker (the model is trained while the image builds):
+With Docker (the data is downloaded and the model trained while the image builds):
 
 ```bash
 docker build -t spam-detector-api .
@@ -36,7 +37,8 @@ Or with Python 3.12 or newer:
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt -e ".[dev]"
-python -m spam_detector.train        # about 10 seconds
+python -m spam_detector.data         # downloads the newer messages, about 25 MB
+python -m spam_detector.train        # about 20 seconds
 uvicorn spam_detector.api:app
 ```
 
@@ -53,11 +55,11 @@ curl localhost:8000/predict -H 'Content-Type: application/json' \
 {
   "text": "WINNER! Claim your £1000 prize now, call 09061701461",
   "label": "spam",
-  "spam_probability": 0.9989,
-  "threshold": 0.5316,
-  "spam_words": ["09061701461", "£1000", "claim", "your", "call"],
-  "baseline": -5.1142,
-  "words": [{ "text": "WINNER", "start": 0, "end": 6, "score": 0.7866 } /* one per word */]
+  "spam_probability": 0.99995,
+  "threshold": 0.9424,
+  "spam_words": ["09061701461", "call", "claim", "prize", "your"],
+  "baseline": -3.5597,
+  "words": [{ "text": "WINNER", "start": 0, "end": 6, "score": 0.9622 } /* one per word */]
 }
 ```
 
@@ -72,44 +74,69 @@ curl localhost:8000/predict -H 'Content-Type: application/json' \
 
 ## Results
 
-Only 13% of the messages are spam, so a model that never says "spam" is already about 87% accurate.
-That is why precision (how many flagged messages really are spam) and recall (how much of the spam is
-caught) matter here, not accuracy.
+Accuracy hides the problem here: only 13% of the 2011 messages are spam, so a model that never says
+"spam" is already about 87% accurate on them. These are the counts that matter instead: how much
+spam is caught (recall), and how many normal messages are wrongly flagged.
 
-Scores on 1,021 held-out messages, 120 of them spam:
+Both columns use the same training code and the same rule for the threshold. Only the training
+messages differ.
 
-| Model | Precision | Recall | Spam missed | False alarms | Accuracy |
-| --- | --- | --- | --- | --- | --- |
-| Never says spam | none | 0% | 120 | 0 | 88.2% |
-| This model, usual 0.5 threshold | 98.2% | 90.8% | 11 | 2 | 98.7% |
-| **This model, chosen threshold (0.53)** | **99.1%** | **90.8%** | **11** | **1** | **98.8%** |
+| Test messages, none used in training | Trained on 2011 only | With newer messages |
+| --- | --- | --- |
+| **Spam caught** | | |
+| Modern scams people reported (2,859, real) | 75.3% | **91.5%** |
+| Phishing from public SMS gateways (1,221, real) | 91.3% | **96.1%** |
+| Hard modern scams (38, invented) | 29 | **30** |
+| Spam from 2011 (120, real) | **112** | 108 |
+| **Normal messages wrongly flagged** | | |
+| Bank, delivery and code notices (1,542, generated) | 1,016 | **0** |
+| Hard notices that look like scams (47, invented) | 29 | **4** |
+| Personal messages from 2011 (901, real) | **5** | 6 |
 
-With only 120 spam messages in the test set, recall is uncertain: the 95% interval is roughly 84% to
-95%. The two thresholds differ by a single message, so that gap is not evidence that one is better.
-The full output is in [reports/metrics.json](reports/metrics.json).
+Precision, the share of flagged messages that really are spam, went from 95.7% to 94.7% on the 2011
+messages and from 50.0% to 88.2% on the hard modern ones.
+
+So the newer messages help a lot with modern texts and cost a little on old ones. The full output is
+in [reports/metrics.json](reports/metrics.json).
+
+How far to trust this:
+
+- **The zero is too good.** Those 1,542 notices come from the same generator as the training
+  notices. The 47 hard ones were written separately, and 4 of them were flagged. That is the more
+  realistic number.
+- **The gateway phishing is the most independent test of real scams.** It comes from a different
+  research group and none of it is used for training.
+- **The test messages were scored twice.** The first run showed that plain verification codes were
+  still flagged, because people had reported genuine ones as scams. Those reports were then removed
+  from both training and test, and nothing was changed after the second run.
 
 ## How it works
 
-- **No near-copies across the split.** The dataset repeats messages, some differing only in a phone
-  number. Left in, copies of test messages would be in the training set and inflate the score.
-  Merging them takes the data from 5,574 to 5,101 messages, before a split with equal spam shares.
+- **No near-copies across the split.** The collections repeat messages, some differing only in a
+  phone number. Near-identical ones are merged before splitting, and training messages that match any
+  test message are dropped.
 - **Links, prices and phone numbers become shared tokens.** The model learns "contains a phone
-  number", not one particular number. In cross-validation this raised average precision from 0.969
-  (scikit-learn's default words) to 0.983. Word pairs were tried too, did not help and were left out.
-- **The threshold is chosen, not assumed.** A lost real message is worse than a spam that gets
-  through, so training picks the threshold that catches the most spam at 99% precision, using
-  cross-validated predictions on the training data. The test set is scored once, at the end.
+  number", not one particular number.
+- **Word pairs earn their place now.** On the 2011 messages alone they did not help. With the newer
+  ones they raise average precision in cross-validation from 0.993 to 0.996.
+- **The threshold limits false alarms.** It is set so that at most 1 in 200 normal messages is
+  flagged in cross-validation, for the personal messages and the notices separately.
 - **Explanations are exact.** TF-IDF plus logistic regression is linear, so each word's share of the
-  log-odds can be read off. `baseline` plus all word scores equals the model's output; a test checks it.
+  log-odds can be read off. `baseline` plus all word scores equals the model's output; a test checks
+  it.
 
 ## Limits
 
-- The messages are in English and were published in 2011. Newer scams look different: "Your parcel
-  is held at the depot. Pay the fee: http://post-redelivery.info/a1" scores 0.44 and gets through.
-- Short messages with a code can be flagged by mistake: "Your verification code is 482913" scores
-  0.80. Real use would need recent messages of both kinds in the training data.
-- Spam that reads like a normal message ("Sorry I missed your call let's talk when you have the
-  time. I'm on 07090201529") accounts for much of what it misses.
+- **No real modern normal messages.** No openly licensed collection of real codes, delivery updates
+  and bank alerts turned up in the search. The modern normal messages here are generated,
+  so false alarms in real use could be higher.
+- **Wording still matters.** "Your parcel is held at the depot. Pay the fee: [link]" is caught, but
+  "Royal Mail: We attempted delivery today. Reschedule and pay the £1.10 handling fee:
+  royalmail-redelivery.co" gets through.
+- **Some real notices are flagged,** such as "FedEx: Package 7749 3021 8841 will be delivered Tue by
+  end of day. Reply HELP for help."
+- **It does not check links.** A real and a fake address look the same to it.
+- **English only.**
 
 ## How this was built (honestly)
 
@@ -121,7 +148,7 @@ than the list described, and had Claude build it.
 | Picked the project and asked for more than the basic version | | ✅ |
 | Chose the coding guidelines in [CLAUDE.md](CLAUDE.md) | | ✅ |
 | Asked for an open record of who did what | | ✅ |
-| Chose the upgrades: word scores, demo page, near-copy removal, tuned threshold | ✅ | |
+| Chose the upgrades and the newer data | ✅ | |
 | Wrote the code, tests, Dockerfile and docs | ✅ | |
 | Trained the model and ran the tests and container behind the numbers above | ✅ | |
 | Owns this repository | | ✅ |
@@ -135,9 +162,10 @@ pytest
 ruff check .
 ```
 
-The tests train on a small invented corpus, so they do not need the dataset or a saved model. CI
-also builds the image, starts the container and sends it a message.
+The tests train on a small invented corpus, so they do not need the data or a saved model. CI also
+builds the image, starts the container and sends it a message.
 
 ## Data
 
-SMS Spam Collection by Tiago Almeida and José María Gómez Hidalgo, [CC BY 4.0](data/README.md).
+Four public collections, with thanks to the people who shared them. Sources, licences and what was
+changed are in [data/README.md](data/README.md).

@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from spam_detector.api import app
 from spam_detector.data import Dataset
-from spam_detector.train import train
+from spam_detector.train import fit
 
 PRIZES = ["cash", "holiday", "phone", "voucher", "ringtone", "car", "camera", "ticket"]
 FRIENDS = ["Sam", "Priya", "Tom", "Mina", "Leo", "Ana", "Omar", "Jo"]
@@ -29,7 +29,7 @@ def messages() -> Dataset:
 
 @pytest.fixture(scope="session")
 def model(messages):
-    return train(messages)
+    return fit([messages])
 
 
 @pytest.fixture(scope="session")

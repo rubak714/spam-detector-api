@@ -15,20 +15,25 @@ the code, tests and documentation in this repository**, including the first draf
 - Wrote the training code, the API, the demo page, the tests, the Dockerfile and the CI setup.
 - Decided how to go beyond the basic version: a score for every word, merging near-identical
   messages before the split, choosing the threshold for few false alarms, and a batch endpoint.
+- Found the newer data and added it when I asked for the work to continue.
 - Trained the model and ran the tests and the container. Every number in the README comes from those
   runs, on 25 December 2026.
 
 ## What changed along the way
 
-- **Word pairs were built, then removed.** They scored no better than single words in
-  cross-validation (0.9822 against 0.9825 average precision), so the extra code had to go.
+- **Word pairs were built, removed, then brought back.** On the 2011 messages they scored no better
+  than single words (0.9822 against 0.9825 average precision), so they were taken out. With the newer
+  messages they do help (0.9964 against 0.9926), so they returned.
 - **The first word scores were wrong.** They did not add up to the model's own output when the model
   split words differently from the explanation code. A test caught it, and both now use the same
   tokenizer.
-- **Trying modern messages showed the limits.** A verification code was flagged as spam and a parcel
-  scam got through. Both are in the README instead of hidden.
+- **The first version failed on modern messages.** A verification code was flagged as spam and a
+  parcel scam got through. Measured properly, it caught only about 4 in 10 modern scams and flagged
+  about 1 in 3 legitimate notices.
+- **Newer data did not fix the codes at first.** "Your verification code is 482913" was still flagged,
+  because people had reported genuine login codes as scams. Leaving those reports out fixed it.
 
 ## What would make it better
 
-- [ ] Recent messages in the training data, including verification codes and parcel scams
-- [ ] A larger test set, because 120 spam messages leave recall uncertain
+- [ ] Real modern normal messages, if an openly licensed collection appears
+- [ ] Comparing a link with the company the message claims to be from

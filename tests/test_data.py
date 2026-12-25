@@ -1,6 +1,16 @@
 import pytest
 
-from spam_detector.data import Dataset, deduplicate, parse, split
+from spam_detector import data as dataset
+from spam_detector.data import (
+    Dataset,
+    deduplicate,
+    fill_placeholders,
+    is_bare_code,
+    load_gateway_phishing,
+    parse,
+    split,
+    without_copies,
+)
 
 
 def test_parse_keeps_quotes_and_later_tabs():
@@ -30,3 +40,31 @@ def test_split_keeps_the_spam_share_and_shares_no_message(messages):
     train_set, test_set = split(messages)
     assert train_set.spam_share == pytest.approx(test_set.spam_share, abs=0.02)
     assert not set(train_set.texts) & set(test_set.texts)
+
+
+def test_placeholders_do_not_give_scams_away():
+    text = "<NAMED_ENTITY>: pay by <DATE_TIME> at <URL> or call <PHONE_NUMBER>"
+    assert fill_placeholders(text) == (": pay by at http://link.example or call 07000000000")
+
+
+def test_without_copies_drops_near_copies_of_other_collections():
+    data = Dataset(["Call 0900 now!", "Lunch?"], [1, 0])
+    assert without_copies(data, [Dataset(["CALL 0911 now"], [1])]) == Dataset(["Lunch?"], [0])
+
+
+def test_gateway_phishing_keeps_one_message_per_opening(tmp_path, monkeypatch):
+    monkeypatch.setattr(dataset, "MODERN", tmp_path)
+    (tmp_path / "gateway_phishing.csv").write_text(
+        "message\nPay the fee for your parcel\nPay the fee now or lose your parcel\n"
+        "Zahlen Sie jetzt die Gebuehr\nYour account has been locked\n"
+    )
+    assert load_gateway_phishing().texts == [
+        "Pay the fee for your parcel",
+        "Your account has been locked",
+    ]
+
+
+def test_bare_code_is_not_a_scam_report():
+    assert is_bare_code("482913 is your Amazon OTP. Do not share it.")
+    assert not is_bare_code("Your code is 482913. Not you? Visit http://link.example")
+    assert not is_bare_code("Your parcel is waiting for the fee")

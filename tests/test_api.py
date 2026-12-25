@@ -46,5 +46,5 @@ def test_rejects_bad_input(client, path, body):
 
 def test_health_metrics_and_demo_page(client):
     assert client.get("/health").json() == {"status": "ok"}
-    assert client.get("/metrics").json()["test"]["chosen_threshold"]["recall"] > 0
+    assert 0 < client.get("/metrics").json()["threshold"] < 1
     assert "Spam detector" in client.get("/").text

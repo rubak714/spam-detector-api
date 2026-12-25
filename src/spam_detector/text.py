@@ -1,7 +1,7 @@
 """Turn a message into model features, remembering where each one came from.
 
 Spam rarely reuses the same link, phone number or prize amount, so those are mapped to shared
-placeholder tokens. Every token keeps the character span it covers, which is what lets the
+placeholder tokens. Every feature keeps the character span it covers, which is what lets the
 API point at the exact words behind a prediction.
 """
 
@@ -29,6 +29,12 @@ class Token:
     end: int
 
 
+@dataclass(frozen=True)
+class Feature:
+    name: str
+    tokens: tuple[Token, ...]
+
+
 def tokenize(text: str) -> list[Token]:
     tokens = []
     for match in TOKEN_PATTERN.finditer(text):
@@ -38,6 +44,23 @@ def tokenize(text: str) -> list[Token]:
     return tokens
 
 
-def analyze(text: str) -> list[str]:
-    """Analyzer for ``TfidfVectorizer``. Must stay importable: the saved model refers to it."""
+def extract_features(text: str) -> list[Feature]:
+    """Single tokens followed by adjacent pairs."""
+    tokens = tokenize(text)
+    singles = [Feature(t.feature, (t,)) for t in tokens]
+    pairs = [
+        Feature(f"{a.feature} {b.feature}", (a, b))
+        for a, b in zip(tokens, tokens[1:], strict=False)
+    ]
+    return singles + pairs
+
+
+# Analyzers for ``TfidfVectorizer``. They must stay importable: the saved model refers to them.
+
+
+def analyze_tokens(text: str) -> list[str]:
     return [t.feature for t in tokenize(text)]
+
+
+def analyze_with_pairs(text: str) -> list[str]:
+    return [f.name for f in extract_features(text)]

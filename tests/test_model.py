@@ -1,5 +1,6 @@
 import math
 
+import numpy as np
 import pytest
 
 from spam_detector.model import load_model
@@ -21,22 +22,23 @@ def test_word_scores_add_up_to_the_model_output(model, text):
     assert 1 / (1 + math.exp(-log_odds)) == pytest.approx(model.probabilities([text])[0])
 
 
-def test_threshold_takes_the_best_recall_at_the_target_precision():
-    labels = [0, 0, 1, 0, 1, 1]
-    probabilities = [0.1, 0.2, 0.3, 0.6, 0.7, 0.9]
-    assert choose_threshold(labels, probabilities, 1.0) == 0.7
-    assert choose_threshold(labels, probabilities, 0.75) == 0.3
+def test_threshold_limits_false_alarms_in_every_collection():
+    easy = np.linspace(0, 0.1, 1000)
+    hard = np.linspace(0, 0.8, 1000)
+    threshold = choose_threshold([easy, hard])
+    assert (hard >= threshold).sum() == 5  # 0.5% of 1,000
+    assert (easy >= threshold).sum() == 0
 
 
 def test_score_counts_each_kind_of_mistake():
     result = score([1, 1, 1, 0, 0], [1, 1, 0, 1, 0])
     assert (result["precision"], result["recall"]) == (0.6667, 0.6667)
-    assert (result["spam_missed"], result["false_alarms"]) == (1, 1)
+    assert (result["spam_caught"], result["false_alarms"]) == (2, 1)
 
 
-def test_score_of_never_predicting_spam_is_zero_not_an_error():
-    result = score([1, 0, 0], [0, 0, 0])
-    assert (result["precision"], result["recall"], result["f1"]) == (0, 0, 0)
+def test_score_leaves_out_what_a_one_sided_collection_cannot_show():
+    assert "precision" not in score([1, 1], [1, 0])
+    assert "recall" not in score([0, 0], [1, 0])
 
 
 def test_refuses_a_model_from_another_scikit_learn(model, tmp_path, monkeypatch):

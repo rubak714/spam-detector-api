@@ -1,25 +1,55 @@
-"""Load the SMS Spam Collection and split it without leaking near-copies.
+"""Load the message collections and split them without leaking near-copies.
 
-The raw file repeats many messages, and some spam differs only in its phone number. A copy that
-lands in both train and test inflates the score, so near-identical messages are reduced to one
-before splitting.
+Many messages repeat, and some spam differs only in its phone number. A copy that lands in both
+train and test inflates the score, so near-identical messages are reduced to one before splitting.
 """
 
+import csv
 import hashlib
-import io
 import re
 import urllib.request
-import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
 from sklearn.model_selection import train_test_split
 
-DATA_URL = "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip"
-DATA_MEMBER = "SMSSpamCollection"
-DATA_PATH = Path("data/SMSSpamCollection")
-LABELS = {"ham": 0, "spam": 1}
+from .text import analyze_tokens
+
 SEED = 42
+LABELS = {"ham": 0, "spam": 1}
+
+# Messages published in 2011, committed to this repository.
+SMS_2011 = Path("data/SMSSpamCollection")
+
+# Newer collections, downloaded by ``python -m spam_detector.data``. See data/README.md.
+MODERN = Path("data/modern")
+GITHUB = "https://raw.githubusercontent.com"
+IMC25 = f"{GITHUB}/reportsmishing/Smishing-Dataset-IMC25/a6175560b57387199871e51fbef6bc523d2516b4"
+NCSU = f"{GITHUB}/wspr-ncsu/sms-phishing/a4f18cedc9909cbf8234eea3c2028080a1e95cd4"
+OTS = f"{GITHUB}/TelecomsXChangeAPi/OpenTextShield/5d842166e2cf7a4dedad9956dc09b96fb5b4d305"
+OTS_CURATED = f"{OTS}/src/mBERT/training/model-training/dataset/curated"
+DOWNLOADS = {
+    "scam_reports.csv": (
+        f"{IMC25}/dataset/final_dataset_output.csv",
+        "1bbd1e9e82c3ea023112207b80da268a5c4a07d2353c2b0898360ab037fa9a64",
+    ),
+    "notices.csv": (
+        f"{OTS_CURATED}/synthetic_legit_notices_v1.csv",
+        "b7b0e15986fda28fb79606af220c7661f48931999cb9bd8a3f5a9a7a3f3ebe28",
+    ),
+    "hard_notices.csv": (
+        f"{OTS}/evals/datasets/hard_legit_a2p_v1.csv",
+        "68831c24048ecc4f0eaf9349019349ca3d1baefd5abdf7d628cebefcb0510ec9",
+    ),
+    "hard_mixed.csv": (
+        f"{OTS}/evals/datasets/fable5_adversarial_v1_clean.csv",
+        "308172406a326b67f6da89259ba91f847e335a172d23349c20bc35d13c2fb7cd",
+    ),
+    "gateway_phishing.csv": (
+        f"{NCSU}/phishing_messages.csv",
+        "d125c394af792faeb2b71b3f7100cad3b4cece02aff78cb4ec1fb9e7db90f230",
+    ),
+}
 
 
 @dataclass(frozen=True)
@@ -49,8 +79,67 @@ def parse(raw: str) -> Dataset:
     return Dataset(texts, labels)
 
 
-def load() -> Dataset:
-    return parse(DATA_PATH.read_text(encoding="utf-8"))
+def load_2011() -> Dataset:
+    return parse(SMS_2011.read_text(encoding="utf-8"))
+
+
+def read_modern(name: str) -> list[dict[str, str]]:
+    with (MODERN / name).open(encoding="utf-8", newline="") as file:
+        return list(csv.DictReader(file))
+
+
+def fill_placeholders(text: str) -> str:
+    """The scam reports hide details behind tags such as ``<URL>`` or ``<DATE_TIME>``.
+
+    Only scams have these tags, so a model would learn the tag instead of the scam. Links and
+    phone numbers become ordinary ones, the other tags are removed.
+    """
+    text = text.replace("<URL>", " http://link.example ").replace("<PHONE_NUMBER>", " 07000000000 ")
+    return " ".join(re.sub(r"<[A-Z_]+>", " ", text).split())
+
+
+def is_bare_code(text: str) -> bool:
+    """People also report genuine login codes. Without a link or number there is no scam in them."""
+    names_code = re.search(r"\b(code|otp|passcode)\b", text, re.IGNORECASE)
+    return bool(names_code) and not {"<url>", "<phone>"}.intersection(analyze_tokens(text))
+
+
+def load_scam_reports() -> Dataset:
+    """Real scam messages that people reported online, 2017 to 2024."""
+    rows = read_modern("scam_reports.csv")
+    texts = [fill_placeholders(r["text"]) for r in rows if r["language"] == "English"]
+    # Shorter ones are fragments, such as a lone name.
+    texts = [t for t in texts if len(t) >= 20 and not is_bare_code(t)]
+    return Dataset(texts, [1] * len(texts))
+
+
+def load_notices() -> Dataset:
+    """Generated legitimate notices: codes, deliveries, bank alerts, bills."""
+    rows = read_modern("notices.csv")
+    texts = [r["text"] for r in rows if r["language"] == "en" and r["label"] == "ham"]
+    return Dataset(texts, [0] * len(texts))
+
+
+def load_hard_cases() -> Dataset:
+    """Invented modern messages meant to be hard: scams, and normal ones that look like scams."""
+    rows = read_modern("hard_notices.csv") + read_modern("hard_mixed.csv")
+    rows = [r for r in rows if r["language"] == "en"]
+    return Dataset([r["text"] for r in rows], [int(r["label"] != "ham") for r in rows])
+
+
+def load_gateway_phishing() -> Dataset:
+    """Real phishing texts caught by public SMS gateways, one per opening.
+
+    A few campaigns sent thousands of variations, so only the first message with the same first
+    three words is kept. English is recognised by its commonest words.
+    """
+    english = {"your", "you", "the", "to", "is", "has", "for", "and", "please", "now", "with"}
+    first: dict[tuple[str, ...], str] = {}
+    for row in read_modern("gateway_phishing.csv"):
+        words = fingerprint(row["message"]).split()
+        if len(english.intersection(words)) >= 2:
+            first.setdefault(tuple(words[:3]), " ".join(row["message"].split()))
+    return Dataset(list(first.values()), [1] * len(first))
 
 
 def fingerprint(text: str) -> str:
@@ -77,13 +166,24 @@ def split(data: Dataset) -> tuple[Dataset, Dataset]:
     return Dataset(x_train, y_train), Dataset(x_test, y_test)
 
 
+def without_copies(data: Dataset, others: list[Dataset]) -> Dataset:
+    """Drop messages that are near-identical to one in ``others``."""
+    seen = {fingerprint(text) for other in others for text in other.texts}
+    kept = [
+        (t, y) for t, y in zip(data.texts, data.labels, strict=True) if fingerprint(t) not in seen
+    ]
+    return Dataset([t for t, _ in kept], [y for _, y in kept])
+
+
 def download() -> None:
-    with urllib.request.urlopen(DATA_URL, timeout=60) as response:
-        archive = zipfile.ZipFile(io.BytesIO(response.read()))
-    content = archive.read(DATA_MEMBER)
-    parse(content.decode("utf-8"))
-    DATA_PATH.write_bytes(content)
-    print(f"Saved {DATA_PATH} (sha256 {hashlib.sha256(content).hexdigest()})")
+    MODERN.mkdir(exist_ok=True)
+    for name, (url, sha256) in DOWNLOADS.items():
+        with urllib.request.urlopen(url, timeout=60) as response:
+            content = response.read()
+        if hashlib.sha256(content).hexdigest() != sha256:
+            raise RuntimeError(f"{url} is not the expected file")
+        (MODERN / name).write_bytes(content)
+        print(f"Saved {MODERN / name}")
 
 
 if __name__ == "__main__":

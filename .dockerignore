@@ -1,6 +1,7 @@
 .git
 .venv
 models
+data/modern
 tests
 docs
 **/__pycache__

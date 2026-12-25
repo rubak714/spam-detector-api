@@ -11,7 +11,7 @@ FROM python:3.13-slim AS train
 WORKDIR /app
 COPY --from=build /install /usr/local
 COPY data ./data
-RUN python -m spam_detector.train
+RUN python -m spam_detector.data && python -m spam_detector.train
 
 FROM python:3.13-slim
 WORKDIR /app
