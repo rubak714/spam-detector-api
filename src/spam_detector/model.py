@@ -1,6 +1,6 @@
 """The saved model: a TF-IDF plus logistic regression pipeline and its decision threshold."""
 
-from collections import Counter, defaultdict
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -8,7 +8,7 @@ import joblib
 import sklearn
 from sklearn.pipeline import Pipeline
 
-from .text import Token, extract_features
+from .text import tokenize
 
 MODEL_PATH = Path("models/spam_detector.joblib")
 
@@ -42,32 +42,25 @@ class SpamModel:
     def explain(self, text: str) -> Explanation:
         """Share the model's log-odds out over the words of ``text``.
 
-        The model is linear, so each feature contributes exactly ``tfidf * weight``. A feature that
-        occurs several times is shared between its occurrences, and a word pair between its two
-        words. Nothing is approximated: the scores add up to the model's own output.
+        The model is linear, so each feature contributes exactly ``tfidf * weight``, shared equally
+        between its occurrences. The scores add up to the model's own output.
         """
         vectorizer, classifier = self.pipeline["tfidf"], self.pipeline["classifier"]
-        row = vectorizer.transform([text])
-        weights = classifier.coef_[0]
-        contribution = {
-            int(i): value * weights[i] for i, value in zip(row.indices, row.data, strict=True)
-        }
+        contribution = vectorizer.transform([text]).toarray()[0] * classifier.coef_[0]
 
-        features = extract_features(text)
-        occurrences = Counter(f.name for f in features)
-        scores: dict[Token, float] = defaultdict(float)
-        for feature in features:
-            index = vectorizer.vocabulary_.get(feature.name)
-            if index is None:
-                continue
-            share = contribution[index] / occurrences[feature.name] / len(feature.tokens)
-            for token in feature.tokens:
-                scores[token] += share
-
-        words = [WordScore(text[t.start : t.end], t.start, t.end, s) for t, s in scores.items()]
-        return Explanation(
-            baseline=float(classifier.intercept_[0]), words=sorted(words, key=lambda w: w.start)
-        )
+        tokens = tokenize(text)
+        occurrences = Counter(t.feature for t in tokens)
+        words = [
+            WordScore(
+                text=text[t.start : t.end],
+                start=t.start,
+                end=t.end,
+                score=contribution[vectorizer.vocabulary_[t.feature]] / occurrences[t.feature],
+            )
+            for t in tokens
+            if t.feature in vectorizer.vocabulary_
+        ]
+        return Explanation(baseline=float(classifier.intercept_[0]), words=words)
 
     def save(self, path: Path = MODEL_PATH) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)

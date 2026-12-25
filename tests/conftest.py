@@ -37,6 +37,6 @@ def client(model, tmp_path_factory):
     path = tmp_path_factory.mktemp("model") / "model.joblib"
     model.save(path)
     with pytest.MonkeyPatch.context() as patch:
-        patch.setenv("MODEL_PATH", str(path))
+        patch.setattr("spam_detector.api.MODEL_PATH", path)
         with TestClient(app) as test_client:
             yield test_client

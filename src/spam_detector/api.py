@@ -1,6 +1,5 @@
 """HTTP API around the trained model."""
 
-import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -52,7 +51,7 @@ class BatchResponse(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    app.state.model = load_model(Path(os.environ.get("MODEL_PATH", MODEL_PATH)))
+    app.state.model = load_model(MODEL_PATH)
     yield
 
 

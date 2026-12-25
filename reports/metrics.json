@@ -9,29 +9,21 @@
     "test_spam_share": 0.1175
   },
   "cross_validation": {
-    "scikit-learn default words": {
-      "average_precision": 0.9692,
-      "best_params": {
-        "classifier__alpha": 0.1,
-        "tfidf__min_df": 1
-      }
-    },
-    "tokens": {
+    "our tokens": {
       "average_precision": 0.9825,
       "best_params": {
         "classifier__alpha": 0.1,
         "tfidf__min_df": 2
       }
     },
-    "tokens and pairs": {
-      "average_precision": 0.9822,
+    "scikit-learn default words": {
+      "average_precision": 0.9692,
       "best_params": {
-        "classifier__alpha": 0.01,
-        "tfidf__min_df": 2
+        "classifier__alpha": 0.1,
+        "tfidf__min_df": 1
       }
     }
   },
-  "chosen_model": "tokens",
   "target_precision": 0.99,
   "threshold": 0.5316,
   "test": {

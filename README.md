@@ -80,7 +80,7 @@ The full output is in [reports/metrics.json](reports/metrics.json).
   Merging them takes the data from 5,574 to 5,101 messages, before a split with equal spam shares.
 - **Links, prices and phone numbers become shared tokens.** The model learns "contains a phone
   number", not one particular number. In cross-validation this raised average precision from 0.969
-  (scikit-learn's default words) to 0.983. Adding word pairs did not help, so the simpler version won.
+  (scikit-learn's default words) to 0.983. Word pairs were tried too, did not help and were left out.
 - **The threshold is chosen, not assumed.** A lost real message is worse than a spam that gets
   through, so training picks the threshold that catches the most spam at 99% precision, using
   cross-validated predictions on the training data. The test set is scored once, at the end.

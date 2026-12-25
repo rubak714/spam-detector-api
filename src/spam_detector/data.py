@@ -5,7 +5,6 @@ lands in both train and test inflates the score, so near-identical messages are 
 before splitting.
 """
 
-import argparse
 import hashlib
 import io
 import re
@@ -50,10 +49,8 @@ def parse(raw: str) -> Dataset:
     return Dataset(texts, labels)
 
 
-def load(path: Path = DATA_PATH) -> Dataset:
-    if not path.exists():
-        raise FileNotFoundError(f"{path} is missing. Run: python -m spam_detector.data")
-    return parse(path.read_text(encoding="utf-8"))
+def load() -> Dataset:
+    return parse(DATA_PATH.read_text(encoding="utf-8"))
 
 
 def fingerprint(text: str) -> str:
@@ -72,25 +69,22 @@ def deduplicate(data: Dataset) -> Dataset:
     return Dataset([data.texts[i] for i in keep], [data.labels[i] for i in keep])
 
 
-def split(data: Dataset, test_size: float = 0.2) -> tuple[Dataset, Dataset]:
+def split(data: Dataset) -> tuple[Dataset, Dataset]:
     """Stratified split: the spam share is the same on both sides."""
     x_train, x_test, y_train, y_test = train_test_split(
-        data.texts, data.labels, test_size=test_size, stratify=data.labels, random_state=SEED
+        data.texts, data.labels, test_size=0.2, stratify=data.labels, random_state=SEED
     )
     return Dataset(x_train, y_train), Dataset(x_test, y_test)
 
 
-def download(path: Path = DATA_PATH) -> None:
+def download() -> None:
     with urllib.request.urlopen(DATA_URL, timeout=60) as response:
         archive = zipfile.ZipFile(io.BytesIO(response.read()))
     content = archive.read(DATA_MEMBER)
     parse(content.decode("utf-8"))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(content)
-    print(f"Saved {path} (sha256 {hashlib.sha256(content).hexdigest()})")
+    DATA_PATH.write_bytes(content)
+    print(f"Saved {DATA_PATH} (sha256 {hashlib.sha256(content).hexdigest()})")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Download the SMS Spam Collection from UCI.")
-    parser.add_argument("--out", type=Path, default=DATA_PATH)
-    download(parser.parse_args().out)
+    download()

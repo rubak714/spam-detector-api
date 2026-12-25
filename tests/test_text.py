@@ -1,6 +1,6 @@
 import pytest
 
-from spam_detector.text import analyze_with_pairs, tokenize
+from spam_detector.text import tokenize
 
 
 @pytest.mark.parametrize(
@@ -25,7 +25,3 @@ def test_tokens(text, expected):
 def test_spans_point_at_the_original_text():
     text = "Hey 👋 call 09061701461 NOW"
     assert [text[t.start : t.end] for t in tokenize(text)] == ["Hey", "call", "09061701461", "NOW"]
-
-
-def test_analyzer_adds_adjacent_pairs():
-    assert analyze_with_pairs("call me now") == ["call", "me", "now", "call me", "me now"]

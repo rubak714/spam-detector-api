@@ -1,10 +1,9 @@
 """Train, choose and evaluate the spam model.
 
-Every choice (features, regularisation, threshold) is made by cross-validation on the training
+Every choice (settings, threshold) is made by cross-validation on the training
 split. The test split is scored once, at the end.
 """
 
-import argparse
 import json
 from pathlib import Path
 
@@ -18,7 +17,7 @@ from sklearn.pipeline import Pipeline
 
 from . import data as dataset
 from .model import MODEL_PATH, SpamModel
-from .text import analyze_tokens, analyze_with_pairs
+from .text import analyze
 
 REPORT_PATH = Path("reports/metrics.json")
 TARGET_PRECISION = 0.99
@@ -34,12 +33,12 @@ def build_pipeline(**tfidf) -> Pipeline:
     )
 
 
+MODEL = "our tokens"
 CANDIDATES = {
-    "tokens": build_pipeline(analyzer=analyze_tokens),
-    "tokens and pairs": build_pipeline(analyzer=analyze_with_pairs),
+    MODEL: build_pipeline(analyzer=analyze),
+    # For comparison only: explanations need our tokenizer.
+    "scikit-learn default words": build_pipeline(),
 }
-# scikit-learn's own word splitting, for comparison only: explanations need our tokenizer.
-REFERENCE = {"scikit-learn default words": build_pipeline()}
 GRID = {"classifier__alpha": [1, 0.1, 0.01], "tfidf__min_df": [1, 2]}
 
 
@@ -47,8 +46,6 @@ def choose_threshold(labels, probabilities, target_precision: float) -> float:
     """The threshold that catches most spam while keeping at least ``target_precision``."""
     precision, recall, thresholds = precision_recall_curve(labels, probabilities)
     allowed = np.flatnonzero(precision[:-1] >= target_precision)
-    if len(allowed) == 0:
-        raise ValueError(f"no threshold reaches {target_precision:.0%} precision")
     best_recall = recall[allowed].max()
     # Several thresholds can share the best recall; the highest one is the most cautious.
     return float(thresholds[allowed[recall[allowed] == best_recall]].max())
@@ -70,7 +67,7 @@ def score(labels, predictions) -> dict:
     }
 
 
-def train(raw: dataset.Dataset, target_precision: float = TARGET_PRECISION) -> SpamModel:
+def train(raw: dataset.Dataset) -> SpamModel:
     clean = dataset.deduplicate(raw)
     train_set, test_set = dataset.split(clean)
 
@@ -78,15 +75,14 @@ def train(raw: dataset.Dataset, target_precision: float = TARGET_PRECISION) -> S
         name: GridSearchCV(pipeline, GRID, scoring="average_precision", cv=CV, n_jobs=-1).fit(
             train_set.texts, train_set.labels
         )
-        for name, pipeline in (REFERENCE | CANDIDATES).items()
+        for name, pipeline in CANDIDATES.items()
     }
-    winner = max(CANDIDATES, key=lambda name: searches[name].best_score_)
-    pipeline = searches[winner].best_estimator_
+    pipeline = searches[MODEL].best_estimator_
 
     out_of_fold = cross_val_predict(
         pipeline, train_set.texts, train_set.labels, cv=CV, method="predict_proba", n_jobs=-1
     )[:, 1]
-    threshold = choose_threshold(train_set.labels, out_of_fold, target_precision)
+    threshold = choose_threshold(train_set.labels, out_of_fold, TARGET_PRECISION)
 
     probabilities = pipeline.predict_proba(test_set.texts)[:, 1]
     never_spam = DummyClassifier(strategy="most_frequent").fit(train_set.texts, train_set.labels)
@@ -107,8 +103,7 @@ def train(raw: dataset.Dataset, target_precision: float = TARGET_PRECISION) -> S
             }
             for name, search in searches.items()
         },
-        "chosen_model": winner,
-        "target_precision": target_precision,
+        "target_precision": TARGET_PRECISION,
         "threshold": round(threshold, 4),
         "test": {
             "average_precision": round(
@@ -123,19 +118,12 @@ def train(raw: dataset.Dataset, target_precision: float = TARGET_PRECISION) -> S
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=dataset.DATA_PATH)
-    parser.add_argument("--model", type=Path, default=MODEL_PATH)
-    parser.add_argument("--report", type=Path, default=REPORT_PATH)
-    parser.add_argument("--target-precision", type=float, default=TARGET_PRECISION)
-    args = parser.parse_args()
-
-    model = train(dataset.load(args.data), args.target_precision)
-    model.save(args.model)
-    args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text(json.dumps(model.metrics, indent=2) + "\n")
+    model = train(dataset.load())
+    model.save()
+    REPORT_PATH.parent.mkdir(exist_ok=True)
+    REPORT_PATH.write_text(json.dumps(model.metrics, indent=2) + "\n")
     print(json.dumps(model.metrics, indent=2))
-    print(f"\nSaved {args.model} and {args.report}")
+    print(f"\nSaved {MODEL_PATH} and {REPORT_PATH}")
 
 
 if __name__ == "__main__":
