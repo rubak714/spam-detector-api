@@ -67,3 +67,8 @@ def test_error_does_not_send_the_message_back(client):
     response = client.post("/predict", json={"text": "secret " * 1000})
     assert response.status_code == 422
     assert "secret" not in response.text
+
+
+def test_huge_request_is_refused(client):
+    response = post_raw(client, "/predict", b'{"text": "' + b"a" * 1_000_001 + b'"}')
+    assert response.status_code == 413

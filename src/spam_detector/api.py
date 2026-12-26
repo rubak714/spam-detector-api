@@ -14,6 +14,7 @@ from .model import MODEL_PATH, SpamModel, load_model
 
 STATIC = Path(__file__).parent / "static"
 MAX_BATCH = 100
+MAX_BODY_BYTES = 1_000_000  # a full batch of the longest messages fits
 
 
 def refuse_half_characters(text: str) -> str:
@@ -74,6 +75,13 @@ app = FastAPI(
     description="Says whether a text message is spam, and which words made it think so.",
     lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def refuse_huge_requests(request: Request, call_next):
+    if int(request.headers.get("content-length", 0)) > MAX_BODY_BYTES:
+        return JSONResponse({"detail": "the request is too large"}, status_code=413)
+    return await call_next(request)
 
 
 @app.exception_handler(RequestValidationError)
