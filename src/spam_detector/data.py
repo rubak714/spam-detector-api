@@ -208,6 +208,8 @@ def load_collections() -> Collections:
         "hard_cases": load_hard_cases(),
         "gateway_phishing": load_gateway_phishing(),
     }
+    personal = [t for t, y in zip(old_test.texts, old_test.labels, strict=True) if not y]
+    tests["friendly_links"] = with_links(Dataset(personal, [0] * len(personal)), share=1)
     # As many scams as notices, so that neither kind of modern message dominates.
     n = len(notice_train)
     train = {

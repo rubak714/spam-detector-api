@@ -92,6 +92,16 @@
         0.9446,
         0.9674
       ]
+    },
+    "friendly_links": {
+      "spam": 0,
+      "spam_caught": 0,
+      "normal": 901,
+      "false_alarms": 93,
+      "false_alarm_range": [
+        0.085,
+        0.1248
+      ]
     }
   },
   "test_when_trained_on_2011_only": {
@@ -157,6 +167,16 @@
       "recall_range": [
         0.7041,
         0.7539
+      ]
+    },
+    "friendly_links": {
+      "spam": 0,
+      "spam_caught": 0,
+      "normal": 901,
+      "false_alarms": 37,
+      "false_alarm_range": [
+        0.0299,
+        0.0561
       ]
     }
   }

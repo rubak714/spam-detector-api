@@ -19,6 +19,7 @@ ROWS = [
     ("Bank, delivery and code notices, generated", "generated_notices", "false_alarms", "normal"),
     ("Hard notices that look like scams, invented", "hard_cases", "false_alarms", "normal"),
     ("Real personal messages from 2011", "messages_2011", "false_alarms", "normal"),
+    ("The same personal messages with a link", "friendly_links", "false_alarms", "normal"),
 ]
 
 
