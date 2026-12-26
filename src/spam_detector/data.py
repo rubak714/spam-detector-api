@@ -6,6 +6,7 @@ train and test inflates the score, so near-identical messages are reduced to one
 
 import csv
 import hashlib
+import random
 import re
 import time
 import urllib.error
@@ -175,6 +176,17 @@ def without_copies(data: Dataset, others: list[Dataset]) -> Dataset:
         (t, y) for t, y in zip(data.texts, data.labels, strict=True) if fingerprint(t) not in seen
     ]
     return Dataset([t for t, _ in kept], [y for _, y in kept])
+
+
+def with_links(data: Dataset, share: float) -> Dataset:
+    """Put a link in front of or behind a share of the normal messages."""
+    rng = random.Random(SEED)
+    texts = []
+    for text, label in zip(data.texts, data.labels, strict=True):
+        if label == LABELS["ham"] and rng.random() < share:
+            text = rng.choice([f"{text} http://link.example", f"http://link.example {text}"])
+        texts.append(text)
+    return Dataset(texts, data.labels)
 
 
 @dataclass(frozen=True)

@@ -99,3 +99,10 @@ def test_download_gives_up(monkeypatch, code, expected_calls):
     with pytest.raises(urllib.error.HTTPError):
         dataset.fetch("http://example")
     assert len(calls) == expected_calls
+
+
+def test_links_go_into_normal_messages_only():
+    data = Dataset(["see you soon"] * 400 + ["win a prize"] * 400, [0] * 400 + [1] * 400)
+    linked = ["http" in text for text in dataset.with_links(data, 0.1).texts]
+    assert 20 <= sum(linked[:400]) <= 60
+    assert not any(linked[400:])
