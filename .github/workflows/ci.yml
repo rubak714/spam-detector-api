@@ -42,6 +42,8 @@ jobs:
       - run: python -m spam_detector.data
       - run: python -m spam_detector.train
       - run: python scripts/check_quality.py
+      - name: The README shows what this training run measured
+        run: python scripts/update_results.py && git diff --exit-code README.md
   docker:
     runs-on: ubuntu-latest
     steps:
