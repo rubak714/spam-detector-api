@@ -1,3 +1,6 @@
+import io
+import urllib.error
+
 import pytest
 
 from spam_detector import data as dataset
@@ -68,3 +71,31 @@ def test_bare_code_is_not_a_scam_report():
     assert is_bare_code("482913 is your Amazon OTP. Do not share it.")
     assert not is_bare_code("Your code is 482913. Not you? Visit http://link.example")
     assert not is_bare_code("Your parcel is waiting for the fee")
+
+
+def busy_server(monkeypatch, code, failures):
+    calls = []
+
+    def urlopen(url, timeout):
+        calls.append(url)
+        if len(calls) <= failures:
+            raise urllib.error.HTTPError(url, code, "no", {}, None)
+        return io.BytesIO(b"messages")
+
+    monkeypatch.setattr(dataset.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(dataset.time, "sleep", lambda seconds: None)
+    return calls
+
+
+def test_download_tries_again_when_the_server_is_busy(monkeypatch):
+    calls = busy_server(monkeypatch, 503, failures=2)
+    assert dataset.fetch("http://example") == b"messages"
+    assert len(calls) == 3
+
+
+@pytest.mark.parametrize(("code", "expected_calls"), [(503, 4), (404, 1)])
+def test_download_gives_up(monkeypatch, code, expected_calls):
+    calls = busy_server(monkeypatch, code, failures=99)
+    with pytest.raises(urllib.error.HTTPError):
+        dataset.fetch("http://example")
+    assert len(calls) == expected_calls

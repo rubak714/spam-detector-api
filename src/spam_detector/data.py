@@ -7,6 +7,8 @@ train and test inflates the score, so near-identical messages are reduced to one
 import csv
 import hashlib
 import re
+import time
+import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -205,11 +207,22 @@ def load_collections() -> Collections:
     return Collections(train, tests, Dataset(scams.texts[n:], scams.labels[n:]))
 
 
+def fetch(url: str, attempts: int = 4) -> bytes:
+    """Download servers are sometimes busy for a moment, so ask again before giving up."""
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:
+            if error.code < 500 or attempt == attempts:
+                raise
+            time.sleep(2**attempt)
+
+
 def download() -> None:
     MODERN.mkdir(exist_ok=True)
     for name, (url, sha256) in DOWNLOADS.items():
-        with urllib.request.urlopen(url, timeout=60) as response:
-            content = response.read()
+        content = fetch(url)
         if hashlib.sha256(content).hexdigest() != sha256:
             raise RuntimeError(f"{url} is not the expected file")
         (MODERN / name).write_bytes(content)
