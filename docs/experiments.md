@@ -45,3 +45,24 @@ enough nice words outweigh the bad ones. That is a limit of this kind of model.
 
 The project uses 5 in 1,000. This is a choice about people, not about mathematics: how many real
 messages may be lost to stop one more scam?
+
+## Which scams get through?
+
+`python experiments/scam_types.py`
+
+![Bank scams are caught most often, wrong number scams least often](diagrams/scam-types.svg)
+
+| Kind of scam | Caught | Reports |
+|---|---|---|
+| Bank | 96.7% | 2,205 |
+| Phone company | 95.3% | 493 |
+| Government | 94.8% | 464 |
+| Parcel | 92.4% | 423 |
+| Advertising | 87.1% | 387 |
+| Other scams | 85.7% | 1,213 |
+| Hey mum, hey dad | 58.8% | 17 |
+| Wrong number | 41.2% | 68 |
+
+"Hi, is this Anna?" is how a wrong number scam starts, and how a real wrong number starts too. No word
+gives it away, so a filter that reads one message cannot solve this. The last two rows are small groups,
+their numbers are rough.
