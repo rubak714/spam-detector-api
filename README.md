@@ -177,6 +177,19 @@ The two numbers I trust least and most: the **zero** comes from notices made by 
 training, so it is too good. The **phishing from gateways** comes from another research group and was never
 used for training.
 
+## 🔬 Experiments
+
+| Question | Answer |
+|---|---|
+| 🎭 Can a scammer disguise the words? | not with special letters any more, but [friendly words still help](docs/experiments.md#can-a-scammer-disguise-the-words) |
+| 🔗 Is a friend's link mistaken for a scam? | it was, [13.2% before and 1.5% now](docs/experiments.md#is-a-friends-link-mistaken-for-a-scam) |
+| ⚖️ What do fewer false alarms cost? | [caught scams](docs/experiments.md#what-do-fewer-false-alarms-cost), see the chart |
+| 🧩 Which scams get through? | ["Hi, is this Anna?"](docs/experiments.md#which-scams-get-through) |
+| 🎯 When it says 90%, is it 90%? | [yes, within five points](docs/experiments.md#when-it-says-90-is-it-90) |
+| 📈 How much newer data is needed? | [about 3,000 messages](docs/experiments.md#how-much-newer-data-is-needed) |
+
+![Fewer false alarms cost caught spam](docs/diagrams/false-alarm-price.svg)
+
 ## 🧪 Tests
 
 | Level | What it checks | Command |
