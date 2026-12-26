@@ -1,3 +1,5 @@
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
 
 SPAM = "WINNER! Claim your free cash prize now, call 09061701461 or visit www.win-cash.com"
@@ -72,3 +74,16 @@ def test_error_does_not_send_the_message_back(client):
 def test_huge_request_is_refused(client):
     response = post_raw(client, "/predict", b'{"text": "' + b"a" * 1_000_001 + b'"}')
     assert response.status_code == 413
+
+
+def test_documentation_lists_every_endpoint(client):
+    paths = client.get("/openapi.json").json()["paths"]
+    assert set(paths) == {"/predict", "/predict/batch", "/metrics", "/health"}
+
+
+def test_many_requests_at_once_get_their_own_answer(client):
+    texts = [SPAM, HAM] * 20
+    with ThreadPoolExecutor(8) as pool:
+        answers = list(pool.map(lambda t: client.post("/predict", json={"text": t}).json(), texts))
+    assert [a["text"] for a in answers] == texts
+    assert [a["label"] for a in answers] == ["spam", "ham"] * 20
