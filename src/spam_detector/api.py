@@ -14,7 +14,7 @@ from .model import MODEL_PATH, SpamModel, load_model
 
 STATIC = Path(__file__).parent / "static"
 MAX_BATCH = 100
-MAX_BODY_BYTES = 1_000_000  # a full batch of the longest messages fits
+MAX_BODY_BYTES = 3_000_000  # fits a full batch of the longest messages, even as escaped emoji
 
 
 def refuse_half_characters(text: str) -> str:

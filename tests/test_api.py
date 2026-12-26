@@ -72,7 +72,7 @@ def test_error_does_not_send_the_message_back(client):
 
 
 def test_huge_request_is_refused(client):
-    response = post_raw(client, "/predict", b'{"text": "' + b"a" * 1_000_001 + b'"}')
+    response = post_raw(client, "/predict", b'{"text": "' + b"a" * 3_000_001 + b'"}')
     assert response.status_code == 413
 
 
@@ -87,3 +87,9 @@ def test_many_requests_at_once_get_their_own_answer(client):
         answers = list(pool.map(lambda t: client.post("/predict", json={"text": t}).json(), texts))
     assert [a["text"] for a in answers] == texts
     assert [a["label"] for a in answers] == ["spam", "ham"] * 20
+
+
+def test_full_batch_of_escaped_emoji_fits(client):
+    message = b'"' + b"\\ud83d\\udc4b" * 2000 + b'"'
+    body = b'{"texts": [' + b",".join([message] * 100) + b"]}"
+    assert post_raw(client, "/predict/batch", body).status_code == 200
