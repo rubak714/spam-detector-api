@@ -115,3 +115,15 @@ After about 3,000 messages more of the same data does not help. The drop at 200 
 notices, 5 in 1,000 means that not a single one may be flagged, so the threshold becomes very strict.
 And the 75.4% without newer data is not a bargain, because that model also flags two of three genuine
 notices.
+
+## How fast is it?
+
+`python experiments/speed.py`, on a cloud computer with 4 processor cores
+
+| Action | Typical time |
+|---|---|
+| load the model | 55 ms |
+| judge and explain one message | 1.6 ms |
+| judge 100 messages together | 15 ms |
+
+The saved model takes 0.6 MB. No graphics card is needed.
