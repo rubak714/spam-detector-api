@@ -8,7 +8,7 @@ what is not, and what I still have to check:
 |---|---|---|---|---|
 | The project, from a list of weekend projects | chose it | | | yes, own choice |
 | Going further than the list describes | asked for it | | | yes, own request |
-| The coding rules in [CLAUDE.md](../CLAUDE.md) | chose them | added three project rules | | yes, own choice |
+| The coding rules in [CLAUDE.md](../CLAUDE.md) | chose them | added the rules for this project | | yes, own choice |
 | An open record of who did what | asked for it | wrote it | | yes, own request |
 | Continuing after the first version was finished | asked for it | decided what to improve | | yes, own request |
 | The design of this page and the README | chose the pattern from my [measurement lab](https://github.com/rubak714/measurement-monitoring-lab) | applied it here | | not yet |

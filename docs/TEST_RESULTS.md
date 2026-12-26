@@ -12,7 +12,7 @@ train on a small invented collection.
 |---|---|---|---|
 | U1 | word scores plus `baseline` | exactly the log-odds of the model | pass, failed in the first version |
 | U2 | a word marked in the answer | stands at that place in the original message, also after undisguising | pass |
-| U3 | 40 requests at the same time | everybody gets their own answer | pass |
+| U3 | 40 requests from eight senders at once | everybody gets their own answer | pass |
 | U4 | half a character, or a number that is not a number | refused with 422 | pass, crashed with 500 before |
 | U5 | an error answer | never contains the message | pass, failed before |
 | U6 | a message that contains HTML | shown as text, not run by the page | pass |
