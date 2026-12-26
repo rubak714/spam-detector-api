@@ -112,3 +112,8 @@ def test_browsers_are_told_to_be_careful(client, path):
     assert headers["x-content-type-options"] == "nosniff"
     assert headers["x-frame-options"] == "DENY"
     assert headers["referrer-policy"] == "no-referrer"
+
+
+def test_message_is_shown_as_text_never_as_html(client):
+    page = client.get("/").text
+    assert "innerHTML" not in page
