@@ -38,7 +38,7 @@ nav a[aria-current] { color: var(--ink); font-weight: 600; border-bottom: 2px so
 main.wide { max-width: 1000px; }
 h2 { font-size: 20px; margin: 36px 0 12px; }
 h3 { font-size: 16px; margin: 0; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .tile { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 10px; color: #fff; }
 .tile strong { font-size: 30px; line-height: 1.2; min-height: 36px; }
 .t-blue { background: #1b64be; } .t-red { background: #b3352b; } .t-green { background: #0b7a43; } .t-violet { background: #5b3fd0; }
