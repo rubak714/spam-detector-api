@@ -18,7 +18,7 @@
     <div class="tile t-blue"><span>📨 Messages checked</span><strong id="checked"></strong></div>
     <div class="tile t-red"><span>⚠ Flagged as spam</span><strong id="spam"></strong></div>
     <div class="tile t-green"><span>✓ Let through</span><strong id="normal"></strong></div>
-    <div class="tile t-violet"><span>🎚 Called spam from</span><strong id="threshold"></strong></div>
+    <div class="tile t-violet"><span>🎯 Called spam from</span><strong id="threshold"></strong></div>
   </div>
   <section class="card">
     <h3>How sure the model was</h3>
@@ -59,6 +59,7 @@ function bar(className, share, count, total) {
   const line = element("div", "bar");
   const fill = element("i", className);
   fill.style.width = `${share * 80}%`;
+  if (count === 0) fill.style.minWidth = 0;
   line.title = `${number(count)} of ${number(total)}`;
   line.append(fill, element("b", "", percent(share)));
   return line;
