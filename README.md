@@ -81,17 +81,19 @@ spam is caught (recall), and how many normal messages are wrongly flagged.
 Both columns use the same training code and the same rule for the threshold. Only the training
 messages differ.
 
-| Test messages, none used in training | Trained on 2011 only | With newer messages |
-| --- | --- | --- |
-| **Spam caught** | | |
-| Modern scams people reported (2,859, real) | 75.3% | **91.5%** |
-| Phishing from public SMS gateways (1,221, real) | 91.3% | **96.1%** |
-| Hard modern scams (38, invented) | 29 | **30** |
-| Spam from 2011 (120, real) | **112** | 108 |
-| **Normal messages wrongly flagged** | | |
-| Bank, delivery and code notices (1,542, generated) | 1,016 | **0** |
-| Hard notices that look like scams (47, invented) | 29 | **4** |
-| Personal messages from 2011 (901, real) | **5** | 6 |
+<!-- results:start -->
+| Messages the model has never seen | How many | 2011 data only | With newer data |
+|---|---|---|---|
+| **🎣 Spam caught** | | | |
+| Real modern scams that people reported | 2,859 | 2,152 (75.3%) | **2,615 (91.5%)** |
+| Real phishing from public SMS gateways | 1,221 | 1,115 (91.3%) | **1,173 (96.1%)** |
+| Hard modern scams, invented | 38 | 29 (76.3%) | **30 (78.9%)** |
+| Real spam from 2011 | 120 | 112 (93.3%) | **108 (90.0%)** |
+| **🔕 Normal messages flagged** | | | |
+| Bank, delivery and code notices, generated | 1,542 | 1,016 (65.9%) | **0 (0.0%)** |
+| Hard notices that look like scams, invented | 47 | 29 (61.7%) | **4 (8.5%)** |
+| Real personal messages from 2011 | 901 | 5 (0.6%) | **6 (0.7%)** |
+<!-- results:end -->
 
 Precision, the share of flagged messages that really are spam, went from 95.7% to 94.7% on the 2011
 messages and from 50.0% to 88.2% on the hard modern ones.
