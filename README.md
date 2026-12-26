@@ -201,6 +201,18 @@ used for training.
 GitHub runs all of them on every push to `main`, trains the model again and compares it with the table above.
 What passed, and what could not be tested: [test results](docs/TEST_RESULTS.md)
 
+## 👣 Rubaiya's Engineering Footprints
+
+The path to this project, with its wrong turns. The [whole page](docs/FOOTPRINTS.md) takes five minutes.
+
+| | |
+|---|---|
+| 🌱 **Curiosity Before Code** | Five questions, five experiments, and some tempting wrong answers |
+| 🏛️ **The Failure Museum** | Seven real defects behind good-looking numbers, from the dangerous recipe to the honest liar |
+| 🎭 **Thinking Like a Scammer** | Which tricks were repaired, and which one still works |
+| 💬 **What My Requests Changed** | Four requests that changed the direction |
+| 🏢 **If This Guarded a Real Inbox** | Six steps before this could be trusted, in order |
+
 ## 🧠 Decisions and their price
 
 | Decision | Why | The price |
