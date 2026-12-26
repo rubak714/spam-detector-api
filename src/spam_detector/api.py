@@ -86,6 +86,15 @@ async def refuse_huge_requests(request: Request, call_next):
     return await call_next(request)
 
 
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
 @app.exception_handler(RequestValidationError)
 def explain_bad_input(request: Request, error: RequestValidationError) -> JSONResponse:
     """Say what is wrong without sending the message back: it may be huge, or not valid text."""

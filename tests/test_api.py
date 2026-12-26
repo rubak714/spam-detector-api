@@ -104,3 +104,11 @@ def test_stats_count_messages_but_keep_none(client):
     assert after["spam"] - before["spam"] == 1
     assert after["normal"] - before["normal"] == 2
     assert "prize" not in response.text
+
+
+@pytest.mark.parametrize("path", ["/", "/health"])
+def test_browsers_are_told_to_be_careful(client, path):
+    headers = client.get(path).headers
+    assert headers["x-content-type-options"] == "nosniff"
+    assert headers["x-frame-options"] == "DENY"
+    assert headers["referrer-policy"] == "no-referrer"
