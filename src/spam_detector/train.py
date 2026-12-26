@@ -41,11 +41,23 @@ def choose_threshold(normal_probabilities: list[np.ndarray]) -> float:
     return float(max(limits))
 
 
-def fit(collections: list[Dataset]) -> SpamModel:
+def merge(collections: list[Dataset]) -> tuple[list[str], np.ndarray, np.ndarray]:
+    """All texts and labels in one list, and the number of the collection each one came from."""
     texts = [t for c in collections for t in c.texts]
     labels = np.array([y for c in collections for y in c.labels])
     source = np.repeat(np.arange(len(collections)), [len(c) for c in collections])
+    return texts, labels, source
 
+
+def judge_unseen(pipeline: Pipeline, texts: list[str], labels: np.ndarray) -> np.ndarray:
+    """Spam probabilities from cross-validation: no message is judged by a model that saw it."""
+    return cross_val_predict(pipeline, texts, labels, cv=CV, method="predict_proba", n_jobs=-1)[
+        :, 1
+    ]
+
+
+def fit(collections: list[Dataset]) -> SpamModel:
+    texts, labels, source = merge(collections)
     pipeline = Pipeline(
         [
             ("tfidf", TfidfVectorizer(sublinear_tf=True, min_df=2)),
@@ -54,9 +66,7 @@ def fit(collections: list[Dataset]) -> SpamModel:
     )
     search = GridSearchCV(pipeline, GRID, scoring="average_precision", cv=CV, n_jobs=-1)
     search.fit(texts, labels)
-    out_of_fold = cross_val_predict(
-        search.best_estimator_, texts, labels, cv=CV, method="predict_proba", n_jobs=-1
-    )[:, 1]
+    out_of_fold = judge_unseen(search.best_estimator_, texts, labels)
     threshold = choose_threshold(
         [
             out_of_fold[normal]
