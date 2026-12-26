@@ -10,8 +10,8 @@ price of the repairs. Every claim links to an experiment, a test or a decision.
 
 | | |
 |---|---|
-| 🌱 [Curiosity Before Code](#-curiosity-before-code) | 🏛️ [The Failure Museum](#-the-failure-museum) |
-| 🕵️ [My Inner Detective](#-my-inner-detective) | 🎭 [Thinking Like a Scammer](#-thinking-like-a-scammer) |
+| 🌱 [Curiosity Before Code](#-curiosity-before-code) | 🏺 [The Failure Museum](#-the-failure-museum) |
+| 🔍 [My Inner Detective](#-my-inner-detective) | 🎭 [Thinking Like a Scammer](#-thinking-like-a-scammer) |
 | 💬 [What My Requests Changed](#-what-my-requests-changed) | 🏢 [If This Guarded a Real Inbox](#-if-this-guarded-a-real-inbox) |
 | 🎒 [Things I Wish I Knew Before Starting](#-things-i-wish-i-knew-before-starting) | |
 
@@ -25,7 +25,7 @@ price of the repairs. Every claim links to an experiment, a test or a decision.
 | When it says 90%, is it 90%? | it is only a number | [yes, within five points](experiments.md#when-it-says-90-is-it-90) |
 | Which scam is the hardest? | the clever bank scam | [the wrong number: "Hi, is this Anna?"](experiments.md#which-scams-get-through) |
 
-## 🏛️ The Failure Museum
+## 🏺 The Failure Museum
 
 Real defects of this project. Nothing here was staged.
 
@@ -42,7 +42,7 @@ Real defects of this project. Nothing here was staged.
 They have one thing in common: before each discovery, **the numbers looked good**. The last one now has a guard.
 GitHub trains the model on every push and compares the result with the README.
 
-## 🕵️ My Inner Detective
+## 🔍 My Inner Detective
 
 The verdict looks wrong. Where do I begin?
 

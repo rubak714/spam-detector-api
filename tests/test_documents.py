@@ -18,8 +18,11 @@ def test_readme_shows_the_latest_results():
 
 
 def anchor(title: str) -> str:
-    """The jump link GitHub makes from a title: small letters, no signs, dashes for spaces."""
-    kept = "".join(c for c in title.lower() if c.isalnum() or c in " -_")
+    """The jump link GitHub makes from a title: small letters, no signs, dashes for spaces.
+
+    Some emoji end with an invisible character (U+FE0F), and GitHub keeps that one.
+    """
+    kept = "".join(c for c in title.lower() if c.isalnum() or c in " -_\ufe0f")
     return kept.replace(" ", "-")
 
 

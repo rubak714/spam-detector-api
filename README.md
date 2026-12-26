@@ -219,7 +219,7 @@ The path to this project, with its wrong turns. The [whole page](docs/FOOTPRINTS
 | | |
 |---|---|
 | 🌱 **Curiosity Before Code** | Five questions, five experiments, and some tempting wrong answers |
-| 🏛️ **The Failure Museum** | Seven real defects behind good-looking numbers, from the dangerous recipe to the honest liar |
+| 🏺 **The Failure Museum** | Seven real defects behind good-looking numbers, from the dangerous recipe to the honest liar |
 | 🎭 **Thinking Like a Scammer** | Which tricks were repaired, and which one still works |
 | 💬 **What My Requests Changed** | Four requests that changed the direction |
 | 🏢 **If This Guarded a Real Inbox** | Six steps before this could be trusted, in order |
