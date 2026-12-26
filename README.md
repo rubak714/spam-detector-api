@@ -156,7 +156,7 @@ than the list described, and had Claude build it.
 | Trained the model and ran the tests and container behind the numbers above | ✅ | |
 | Owns this repository | | ✅ |
 
-The longer version is in [docs/how-this-was-built.md](docs/how-this-was-built.md).
+The longer version is in [docs/AI_ASSISTANCE.md](docs/AI_ASSISTANCE.md).
 
 ## Tests
 
