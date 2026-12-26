@@ -130,6 +130,21 @@ SPAM  (98.6%, called spam from 95.0%)
  +0.91  fee                             ++++
 ```
 
+## 🎮 Beat the model
+
+Ten messages, five of them scams. You decide first, then the model answers. It needs the Python setup from
+above:
+
+```bash
+python scripts/quiz.py --round 3
+```
+
+```
+2. Your iCloud storage is full. Photos will be deleted in 48h. Get 50GB free: icloud-storage-renewal.com
+   Is it a scam? (y/n) y
+   It is a scam. The model said scam.
+```
+
 ## 📊 Results
 
 Accuracy hides the problem: only 13% of the messages from 2011 are spam, so a model that never says "spam" is
