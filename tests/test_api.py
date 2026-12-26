@@ -48,3 +48,12 @@ def test_health_metrics_and_demo_page(client):
     assert client.get("/health").json() == {"status": "ok"}
     assert 0 < client.get("/metrics").json()["threshold"] < 1
     assert "Spam detector" in client.get("/").text
+
+
+def post_raw(client, path, body):
+    return client.post(path, content=body, headers={"Content-Type": "application/json"})
+
+
+@pytest.mark.parametrize("body", [b'{"text": "hi \\ud800 there"}', b'{"text": "\\udfff"}'])
+def test_half_a_character_is_refused(client, body):
+    assert post_raw(client, "/predict", body).status_code == 422

@@ -6,15 +6,28 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field, StringConstraints
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
 from .model import MODEL_PATH, SpamModel, load_model
 
 STATIC = Path(__file__).parent / "static"
 MAX_BATCH = 100
 
-Message = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+
+def refuse_half_characters(text: str) -> str:
+    """JSON can carry one half of a character pair. It cannot be written back as UTF-8."""
+    if any("\ud800" <= c <= "\udfff" for c in text):
+        raise ValueError("the text contains an incomplete character")
+    return text
+
+
+Message = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=2000),
+    AfterValidator(refuse_half_characters),
+]
 
 
 class PredictRequest(BaseModel):
@@ -61,6 +74,13 @@ app = FastAPI(
     description="Says whether a text message is spam, and which words made it think so.",
     lifespan=lifespan,
 )
+
+
+@app.exception_handler(RequestValidationError)
+def explain_bad_input(request: Request, error: RequestValidationError) -> JSONResponse:
+    """Say what is wrong without sending the message back: it may be huge, or not valid text."""
+    detail = [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in error.errors()]
+    return JSONResponse({"detail": detail}, status_code=422)
 
 
 def get_model(request: Request) -> SpamModel:
