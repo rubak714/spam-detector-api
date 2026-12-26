@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Many messages · Spam Detector</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<main>
+  <nav><a href=".">One message</a><a href="inbox" aria-current="page">Many messages</a></nav>
+  <h1>Sort an inbox</h1>
+  <p class="soft">Paste up to 100 messages, one per line. The most suspicious ones come first.</p>
+  <form id="form">
+    <label for="texts">Messages</label>
+    <textarea id="texts" required>Your parcel is held at the depot. Pay the fee: http://post-redelivery.info/a1
+Your verification code is 482913
+Running late, can you order for me?
+Your account has been suspended. Verify your details at http://secure-login.example/bank
+Your dentist appointment is tomorrow at 10:30. Reply C to confirm
+WINNER! Claim your £1000 prize now, call 09061701461</textarea>
+    <div class="row"><button type="submit">Sort messages</button></div>
+  </form>
+  <section id="result" aria-live="polite" hidden>
+    <p id="summary"></p>
+    <ul id="list"></ul>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+
+function row(prediction) {
+  const item = document.createElement("li");
+  const badge = document.createElement("span");
+  badge.className = `badge ${prediction.label}`;
+  badge.textContent = `${prediction.label === "spam" ? "⚠ Spam" : "✓ Normal"} ${(prediction.spam_probability * 100).toFixed(0)}%`;
+  item.append(badge, document.createTextNode(prediction.text));
+  return item;
+}
+
+$("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  $("list").replaceChildren();
+  $("result").hidden = false;
+  const texts = $("texts").value.split("\n").map((t) => t.trim()).filter(Boolean);
+  try {
+    const response = await fetch("predict/batch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ texts }),
+    });
+    if (response.status === 422) {
+      $("summary").textContent = "Enter 1 to 100 messages of up to 2,000 characters each.";
+      return;
+    }
+    if (!response.ok) throw new Error(response.status);
+    const { predictions } = await response.json();
+    predictions.sort((a, b) => b.spam_probability - a.spam_probability);
+    const spam = predictions.filter((p) => p.label === "spam").length;
+    $("summary").textContent = `${spam} of ${predictions.length} messages look like spam.`;
+    $("list").append(...predictions.map(row));
+  } catch {
+    $("summary").textContent = "The check failed. Is the server still running?";
+  }
+});
+</script>
+</body>
+</html>

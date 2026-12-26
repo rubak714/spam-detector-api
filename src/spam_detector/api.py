@@ -172,3 +172,8 @@ def health(model: Model) -> dict[str, str]:
 @app.get("/", include_in_schema=False)
 def demo() -> FileResponse:
     return FileResponse(STATIC / "index.html")
+
+
+@app.get("/inbox", include_in_schema=False)
+def inbox() -> FileResponse:
+    return FileResponse(STATIC / "inbox.html")

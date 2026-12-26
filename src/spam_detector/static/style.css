@@ -23,3 +23,13 @@ mark { color: inherit; border-radius: 3px; padding: 2px 1px; }
 #fill.spam { background: rgb(var(--spam)); }
 #fill.ham { background: rgb(var(--ham)); }
 #limit { position: absolute; top: -5px; bottom: -5px; border-left: 2px dashed var(--ink); }
+nav { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 28px; }
+nav a { color: var(--soft); text-decoration: none; padding-bottom: 4px; }
+nav a:hover { color: var(--ink); }
+nav a[aria-current] { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--ink); }
+#summary { font-size: 18px; font-weight: 600; }
+#list { list-style: none; margin: 16px 0 0; padding: 0; }
+#list li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.badge { flex: none; width: 120px; padding: 2px 8px; border-radius: 6px; font-size: 14px; font-weight: 600; }
+.badge.spam { background: rgba(var(--spam), .15); }
+.badge.ham { background: rgba(var(--ham), .15); }
