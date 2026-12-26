@@ -30,6 +30,10 @@ def test_threshold_limits_false_alarms_in_every_collection():
     assert (easy >= threshold).sum() == 0
 
 
+def test_threshold_never_flags_a_message_that_is_probably_normal():
+    assert choose_threshold([np.array([0.001, 0.002])]) == 0.5
+
+
 def test_score_counts_each_kind_of_mistake():
     result = score([1, 1, 1, 0, 0], [1, 1, 0, 1, 0])
     assert (result["precision"], result["recall"]) == (0.6667, 0.6667)

@@ -38,7 +38,8 @@ def choose_threshold(normal_probabilities: list[np.ndarray]) -> float:
         allowed = int(len(probabilities) * MAX_FALSE_ALARM_RATE)
         highest_accepted = np.sort(probabilities)[-1 - allowed]
         limits.append(np.nextafter(highest_accepted, 1))
-    return float(max(limits))
+    # Never call a message spam that is more likely normal, however well the training data separates.
+    return float(max(*limits, 0.5))
 
 
 def merge(collections: list[Dataset]) -> tuple[list[str], np.ndarray, np.ndarray]:
