@@ -46,10 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -t spam-detector-api .
-      - name: Start the container and ask it about a message
-        run: |
-          docker run -d --name api -p 8000:8000 spam-detector-api
-          curl --retry 10 --retry-delay 1 --retry-all-errors -fsS localhost:8000/health
-          curl -fsS localhost:8000/predict -H 'Content-Type: application/json' \
-            -d '{"text":"WINNER! Claim your £1000 prize now, call 09061701461"}' | grep '"label":"spam"'
+      - run: docker compose up -d --build --wait
+      - run: python3 scripts/check_container.py
+      - if: failure()
+        run: docker compose logs --tail 60
