@@ -57,3 +57,13 @@ def post_raw(client, path, body):
 @pytest.mark.parametrize("body", [b'{"text": "hi \\ud800 there"}', b'{"text": "\\udfff"}'])
 def test_half_a_character_is_refused(client, body):
     assert post_raw(client, "/predict", body).status_code == 422
+
+
+def test_bad_number_is_refused(client):
+    assert post_raw(client, "/predict", b'{"text": NaN}').status_code == 422
+
+
+def test_error_does_not_send_the_message_back(client):
+    response = client.post("/predict", json={"text": "secret " * 1000})
+    assert response.status_code == 422
+    assert "secret" not in response.text
