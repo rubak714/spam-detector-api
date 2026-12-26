@@ -27,3 +27,21 @@ normal ones and invisible characters disappear.
 
 **What still works for a scammer:** a friendly sentence at the end. The model adds up the words, so
 enough nice words outweigh the bad ones. That is a limit of this kind of model.
+
+## What do fewer false alarms cost?
+
+`python experiments/false_alarm_price.py`
+
+![Allowing fewer false alarms lowers the share of caught spam](diagrams/false-alarm-price.svg)
+
+| False alarms allowed | Threshold | Spam from 2011 caught | Modern scams caught |
+|---|---|---|---|
+| 1 in 1,000 | 0.990 | 74.1% | 81.0% |
+| 2 in 1,000 | 0.976 | 82.9% | 85.7% |
+| **5 in 1,000** | **0.946** | **86.6%** | **89.6%** |
+| 10 in 1,000 | 0.838 | 91.0% | 93.1% |
+| 20 in 1,000 | 0.671 | 93.7% | 95.0% |
+| 50 in 1,000 | 0.362 | 96.0% | 97.2% |
+
+The project uses 5 in 1,000. This is a choice about people, not about mathematics: how many real
+messages may be lost to stop one more scam?
