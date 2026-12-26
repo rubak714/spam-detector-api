@@ -1,50 +1,82 @@
-# 📩 Spam Detector API
+# Spam Detector API
 
-**Send it a text message. It tells you whether it is spam, and which words gave it away.**
+**Is this text message a scam, and which words give it away?** This small API answers both questions. The
+model learned from real scams that people reported, runs on one computer, and costs 0 €.
 
 [![CI](https://github.com/rubak714/spam-detector-api/actions/workflows/ci.yml/badge.svg)](https://github.com/rubak714/spam-detector-api/actions/workflows/ci.yml)
+![Python 3.13](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.10-D97706?logo=scikitlearn&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-0F766E?logo=fastapi&logoColor=white)
+![Docker Compose](https://img.shields.io/badge/docker-compose-2496ED?logo=docker&logoColor=white)
+![180 tests pass](https://img.shields.io/badge/tests-180%20passing-15803D)
+![Messages are not stored](https://img.shields.io/badge/messages-not%20stored-BE185D)
+[![License: MIT](https://img.shields.io/badge/license-MIT-6D28D9)](LICENSE)
 
-![The demo page marks the words that pushed a message towards spam](docs/screenshots/one-message.png)
+![Dashboard of the running container with verdicts and test results](docs/screenshots/dashboard.png)
 
-Built with Python, scikit-learn, FastAPI and Docker.
-[Run it](#run-it) · [Results](#results) · [Limits](#limits) · [How this was built, honestly](#how-this-was-built-honestly)
+> [!IMPORTANT]
+> **This is a learning project.** The modern normal messages are generated, because I found no open
+> collection of real ones. An AI assistant wrote the code and the documents, and I say
+> [exactly which parts](docs/AI_ASSISTANCE.md).
 
-## 👋 Hi, I am Rubaiya
+## 🧭 The problem
 
-I have a Master's degree in IT, I am based in Germany, and I am passionate about machine learning
-and IT infrastructure. This project has a bit of both: a small model, and the API and container
-that let other software use it.
+"Your parcel could not be delivered. Pay the fee to reschedule." Many people know this kind of message. A
+filter has to solve three problems at once:
 
-The first version learned only from messages published in 2011. It missed most modern scams and
-flagged real verification codes. This version also learns from newer messages. On ones it had never
-seen, it catches **91% of reported modern scams**, up from 47%. It still gets things wrong, and
-[Limits](#limits) says where.
+- **Scams change.** A model that learned only from messages of 2011 catches 47% of the modern scams that
+  people reported.
+- **Real messages look alike.** Your bank also writes about your account, and your friends also send links.
+- **A verdict alone does not help.** A person wants to know why, and has to be able to disagree.
 
-> **Before you read on:** Claude, an AI assistant, wrote the code, tests and docs here.
-> [Who did what](#how-this-was-built-honestly) is further down.
+**Goals:** catch modern scams, flag at most about 5 of 1,000 normal messages, and show the reason for every
+verdict.
 
-## Run it
+**Not a goal:** deleting messages, other languages, or competing with the filter in a phone.
 
-With Docker (the data is downloaded and the model trained while the image builds):
+## 🧩 How it works
+
+![Block diagram: three collections are cleaned, a model is trained and tested, then a message passes five steps from plain letters to a verdict](docs/diagrams/how-it-works.svg)
+
+| Step | Why |
+|---|---|
+| Merge near-copies before splitting | the test measures new messages, not memory |
+| Replace links, prices and phone numbers with one shared word each | the model learns "contains a phone number", not one number |
+| Turn bold, lookalike and invisible letters into plain ones | a disguised word is still the same word |
+| Set the limit by false alarms | a lost message from the bank is worse than one more scam |
+| Give every word a score | the scores and the starting value add up exactly to the verdict |
+
+The way of the data and the life of one request: [architecture](docs/ARCHITECTURE.md)
+
+## 🚀 Start it
+
+With [Docker](https://docs.docker.com/get-started/get-docker/). The first build takes a few minutes, because it
+downloads the data and trains the model.
 
 ```bash
-docker build -t spam-detector-api .
-docker run --rm -p 8000:8000 spam-detector-api
+git clone https://github.com/rubak714/spam-detector-api
+cd spam-detector-api
+docker compose up -d --build --wait
 ```
 
-Or with Python 3.12 or newer:
+Then open <http://localhost:8000>. It is reachable only from the same computer. It was tested on Linux.
+Windows and macOS should work the same way with Docker Desktop, but I have not tried that yet.
+
+<details>
+<summary>Without Docker, with Python 3.12 or newer</summary>
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt -e ".[dev]"
 python -m spam_detector.data         # downloads the newer messages, about 25 MB
 python -m spam_detector.train        # about 20 seconds
 uvicorn spam_detector.api:app
 ```
 
-Open <http://localhost:8000> for the demo page or <http://localhost:8000/docs> for the API docs.
+</details>
 
-## Use it
+## 🔌 Use it
 
 ```bash
 curl localhost:8000/predict -H 'Content-Type: application/json' \
@@ -53,33 +85,39 @@ curl localhost:8000/predict -H 'Content-Type: application/json' \
 
 ```jsonc
 {
-  "text": "WINNER! Claim your £1000 prize now, call 09061701461",
   "label": "spam",
-  "spam_probability": 0.99995,
-  "threshold": 0.9424,
+  "spam_probability": 0.99996,
+  "threshold": 0.94996,
   "spam_words": ["09061701461", "call", "claim", "prize", "your"],
-  "baseline": -3.5597,
-  "words": [{ "text": "WINNER", "start": 0, "end": 6, "score": 0.9622 } /* one per word */]
+  "baseline": -3.5535,
+  "words": [{ "text": "WINNER", "start": 0, "end": 6, "score": 0.96 } /* one for each word */]
 }
 ```
 
-(Numbers shortened here.)
+Up to 100 messages at once, error codes and an example in Python: [using the API](docs/API.md)
 
-| Endpoint | What it does |
-| --- | --- |
-| `POST /predict` | One message, with word scores |
-| `POST /predict/batch` | Up to 100 messages, without word scores |
-| `GET /metrics` | How the loaded model was chosen and how it scored |
-| `GET /health` | Used by the container health check |
+The same in the terminal, without a server:
 
-## Results
+```
+$ python -m spam_detector.check "Your parcel could not be delivered, pay the fee"
+SPAM  (98.6%, called spam from 95.0%)
 
-Accuracy hides the problem here: only 13% of the 2011 messages are spam, so a model that never says
-"spam" is already about 87% accurate on them. These are the counts that matter instead: how much
-spam is caught (recall), and how many normal messages are wrongly flagged.
+ +0.75  Your                            +++
+ +1.19  parcel                          +++++
+ +0.84  could                           +++
+ +1.13  not                             +++++
+ +1.14  be                              +++++
+ +0.69  delivered                       +++
+ +0.94  pay                             ++++
+ +0.24  the                             +
+ +0.91  fee                             ++++
+```
 
-Both columns use the same training code and the same rule for the threshold. Only the training
-messages differ.
+## 📊 Results
+
+Accuracy hides the problem: only 13% of the messages from 2011 are spam, so a model that never says "spam" is
+already 87% accurate on them. This table counts what matters instead: how much spam is caught, and how many
+normal messages are flagged by mistake.
 
 <!-- results:start -->
 | Messages the model has never seen | How many | 2011 data only | With newer data | Likely range |
@@ -96,79 +134,73 @@ messages differ.
 | The same personal messages with a link | 901 | 37 (4.1%) | **16 (1.8%)** | 1.1% to 2.9% |
 <!-- results:end -->
 
-Precision, the share of flagged messages that really are spam, went from 98.2% to 94.7% on the 2011
-messages and from 55.9% to 87.9% on the hard modern ones.
+The training script measures these numbers and another script writes them here, nobody types them. The
+likely range says how much luck could be in them: few messages give a wide range.
 
-So the newer messages help a lot with modern texts and cost a little on old ones. The full output is
-in [reports/metrics.json](reports/metrics.json).
+**Precision**, the share of flagged messages that really are spam, is 94.7% on the messages from 2011 (98.2%
+with the old data only) and 86.2% on the hard cases (55.9% before). So the newer messages help a lot with
+modern texts and cost a little on old ones.
 
-How far to trust this:
+The two numbers I trust least and most: the **zero** comes from notices made by the same generator as the
+training, so it is too good. The **phishing from gateways** comes from another research group and was never
+used for training.
 
-- **The zero is too good.** Those 1,542 notices come from the same generator as the training
-  notices. The 47 hard ones were written separately, and 4 of them were flagged. That is the more
-  realistic number.
-- **The gateway phishing is the most independent test of real scams.** It comes from a different
-  research group and none of it is used for training.
-- **The test messages were scored twice.** The first run showed that plain verification codes were
-  still flagged, because people had reported genuine ones as scams. Those reports were then removed
-  from both training and test, and nothing was changed after the second run.
+## 🧪 Tests
 
-## How it works
+| Level | What it checks | Command |
+|---|---|---|
+| Unit | words, scores, broken input, near-copies, links and numbers in the documents | `pytest` |
+| Model | caught spam and false alarms stay above and below fixed floors | `python scripts/check_quality.py` |
+| Container | verdicts, limits, rights and logs, seen from outside | `python scripts/check_container.py` |
 
-- **No near-copies across the split.** The collections repeat messages, some differing only in a
-  phone number. Near-identical ones are merged before splitting, and training messages that match any
-  test message are dropped.
-- **Links, prices and phone numbers become shared tokens.** The model learns "contains a phone
-  number", not one particular number.
-- **Word pairs earn their place now.** On the 2011 messages alone they did not help. With the newer
-  ones they raise average precision in cross-validation from 0.993 to 0.997.
-- **The threshold limits false alarms.** It is set so that at most 1 in 200 normal messages is
-  flagged in cross-validation, for the personal messages and the notices separately.
-- **Explanations are exact.** TF-IDF plus logistic regression is linear, so each word's share of the
-  log-odds can be read off. `baseline` plus all word scores equals the model's output; a test checks
-  it.
+GitHub runs all of them on every push to `main`, trains the model again and compares it with the table above.
+What passed, and what could not be tested: [test results](docs/TEST_RESULTS.md)
 
-## Limits
+## 🔒 Security
 
-- **No real modern normal messages.** No openly licensed collection of real codes, delivery updates
-  and bank alerts turned up in the search. The modern normal messages here are generated,
-  so false alarms in real use could be higher.
-- **Wording still matters.** "Your parcel is held at the depot. Pay the fee: [link]" is caught, but
-  "Royal Mail: We attempted delivery today. Reschedule and pay the £1.10 handling fee:
-  royalmail-redelivery.co" gets through.
-- **Some real notices are flagged,** such as "FedEx: Package 7749 3021 8841 will be delivered Tue by
-  end of day. Reply HELP for help."
-- **It does not check links.** A real and a fake address look the same to it.
-- **English only.**
+Messages are never stored, not in a file, a log or an error answer. The container is reachable only from this
+computer, has a read-only file system and does not run as root. There is no login, so please do not open it to
+the internet. More: [security notes](SECURITY.md)
 
-## How this was built (honestly)
+## 🚧 Limits and next steps
 
-The idea comes from a list of weekend coding projects. I chose it, asked for a more advanced version
-than the list described, and had Claude build it.
+The most important limits: no real modern normal messages, English only, and links are not checked. One
+friendly sentence can still hide a scam. The [full list](docs/LIMITATIONS.md) has real examples and says what
+real use would need. The next idea is to compare a link with the company the message claims to come from.
 
-| Job | Claude | Me |
-| --- | :---: | :---: |
-| Picked the project and asked for more than the basic version | | ✅ |
-| Chose the coding guidelines in [CLAUDE.md](CLAUDE.md) | | ✅ |
-| Asked for an open record of who did what | | ✅ |
-| Chose the upgrades and the newer data | ✅ | |
-| Wrote the code, tests, Dockerfile and docs | ✅ | |
-| Trained the model and ran the tests and container behind the numbers above | ✅ | |
-| Owns this repository | | ✅ |
+## 🙋 Who made this
 
-The longer version is in [docs/AI_ASSISTANCE.md](docs/AI_ASSISTANCE.md).
+I am Rubaiya. I have a Master's degree in IT, I am based in Germany, and I am passionate about machine learning and
+IT infrastructure. I chose this project, its rules and its direction. Claude, an AI assistant, designed and
+wrote the code, the tests and the first version of the documents. What I have personally run and reviewed is
+recorded in my [learning journal](docs/LEARNING_JOURNAL.md) and in [AI assistance](docs/AI_ASSISTANCE.md).
 
-## Tests
+<details>
+<summary>📁 Folders in this repository</summary>
 
-```bash
-pytest
-ruff check .
+```
+src/spam_detector/  data, words, training, API and pages
+data/               the messages from 2011, and where the others come from
+experiments/        questions that were tested
+scripts/            results table, quality floor, container check, game
+reports/            the numbers of the last training
+tests/              automatic tests
+docs/               architecture, decisions, experiments, limits, pictures
 ```
 
-The tests train on a small invented corpus, so they do not need the data or a saved model. CI also
-builds the image, starts the container and sends it a message.
+</details>
 
-## Data
+<details>
+<summary>📖 Data and sources</summary>
 
-Four public collections, with thanks to the people who shared them. Sources, licences and what was
-changed are in [data/README.md](data/README.md).
+- [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection), 2011, CC BY 4.0
+- [Smishing-Dataset-IMC25](https://github.com/reportsmishing/Smishing-Dataset-IMC25), CC BY 4.0
+- [OpenTextShield](https://github.com/TelecomsXChangeAPi/OpenTextShield), MIT
+- [NCSU SMS phishing](https://github.com/wspr-ncsu/sms-phishing), MIT
+- [scikit-learn](https://scikit-learn.org/) and [FastAPI](https://fastapi.tiangolo.com/)
+
+Thank you to the people who shared them. Citations and changes: [data/README.md](data/README.md)
+
+</details>
+
+[MIT License](LICENSE)
