@@ -211,6 +211,19 @@ What passed, and what could not be tested: [test results](docs/TEST_RESULTS.md)
 | [Undo disguises first](docs/adr/0004-undisguise-first.md) | the model should read what a person reads | other alphabets become a mixture |
 | [Friends send links too](docs/adr/0005-links-in-normal-messages.md) | the old data has almost no friendly links | fewer scams are caught |
 
+## 🐞 What went wrong on the way
+
+These are real defects that were found and fixed in this project:
+
+| Defect | How it was found | What changed |
+|---|---|---|
+| One in ten friendly messages with a link was flagged | typing in what a friend would write | some training messages now contain a link |
+| Word scores did not add up to the verdict | a test that did the sum | training and explaining cut words the same way |
+| A plain login code was called spam | trying modern messages | genuine codes were removed from the scam reports |
+| Cyrillic, bold and invisible letters hid a scam | disguising 1,000 scams on purpose | the message is turned into plain letters first |
+| Half an emoji stopped a request with an error 500 | sending nonsense on purpose | broken text is refused with an explanation |
+| The table compared with outdated numbers, 75% instead of 47% | a screenshot that disagreed | GitHub compares the table with a fresh training |
+
 ## 🔒 Security
 
 Messages are never stored, not in a file, a log or an error answer. The container is reachable only from this
