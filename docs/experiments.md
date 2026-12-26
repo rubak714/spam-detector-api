@@ -78,3 +78,20 @@ their numbers are rough.
 | without links and phone numbers | 87.4% |
 
 It reads the words. Links help, but most scams are recognised without them.
+
+## When it says 90%, is it 90%?
+
+`python experiments/calibration.py`
+
+| The model says | On average | Really spam | Messages |
+|---|---|---|---|
+| 0% to 5% | 0% | 1% | 9,085 |
+| 5% to 25% | 12% | 18% | 589 |
+| 25% to 50% | 37% | 41% | 219 |
+| 50% to 75% | 63% | 68% | 196 |
+| 75% to 95% | 88% | 89% | 385 |
+| 95% to 100% | 100% | 100% | 5,934 |
+
+Yes, within a few points, and it is a little too careful in the middle. This holds for the training
+mix, where almost half of the messages are spam. On a phone with less spam the real share would be
+lower.
