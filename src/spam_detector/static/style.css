@@ -17,3 +17,9 @@ button[type=submit] { background: var(--act); color: var(--act-ink); border-colo
 .spam { color: rgb(var(--spam)); } .ham { color: rgb(var(--ham)); }
 #message { margin: 16px 0; font-size: 18px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
 mark { color: inherit; border-radius: 3px; padding: 2px 1px; }
+#meter { position: relative; height: 12px; margin-top: 12px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); }
+#meter[hidden] { display: none; }
+#fill { display: block; height: 100%; min-width: 4px; border-radius: 6px; }
+#fill.spam { background: rgb(var(--spam)); }
+#fill.ham { background: rgb(var(--ham)); }
+#limit { position: absolute; top: -5px; bottom: -5px; border-left: 2px dashed var(--ink); }

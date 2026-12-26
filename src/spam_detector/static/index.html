@@ -23,6 +23,7 @@
   <section id="result" aria-live="polite" hidden>
     <p id="verdict"></p>
     <p id="detail" class="soft"></p>
+    <div id="meter" aria-hidden="true"><span id="fill"></span><span id="limit"></span></div>
     <p id="message"></p>
     <p id="key" class="soft"><mark style="background:rgba(var(--spam),.4)">Red</mark> words push towards spam, <mark style="background:rgba(var(--ham),.4)">teal</mark> words push away. Hover for the score.</p>
   </section>
@@ -36,7 +37,7 @@ function show(verdict, kind, detail) {
   $("verdict").className = kind;
   $("detail").textContent = detail;
   $("message").replaceChildren();
-  $("key").hidden = kind === "";
+  $("key").hidden = $("meter").hidden = kind === "";
   $("result").hidden = false;
 }
 
@@ -67,6 +68,9 @@ $("form").addEventListener("submit", async (event) => {
     const p = await response.json();
     show(p.label === "spam" ? "Spam" : "Not spam", p.label,
       `Spam probability ${percent(p.spam_probability)}. Called spam from ${percent(p.threshold)}.`);
+    $("fill").className = p.label;
+    $("fill").style.width = percent(p.spam_probability);
+    $("limit").style.left = percent(p.threshold);
     // The API counts Unicode characters, JavaScript counts UTF-16 units: split by character.
     highlight(Array.from(p.text), p.words);
   } catch {
