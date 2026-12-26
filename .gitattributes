@@ -1,0 +1,2 @@
+* text=auto
+data/SMSSpamCollection -text -diff linguist-vendored
