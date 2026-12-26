@@ -201,6 +201,16 @@ used for training.
 GitHub runs all of them on every push to `main`, trains the model again and compares it with the table above.
 What passed, and what could not be tested: [test results](docs/TEST_RESULTS.md)
 
+## 🧠 Decisions and their price
+
+| Decision | Why | The price |
+|---|---|---|
+| [A simple model](docs/adr/0001-a-simple-model.md) | it can explain every verdict exactly | it counts words, it does not understand sentences |
+| [Limit the false alarms](docs/adr/0002-limit-false-alarms.md) | normal messages must not get lost | some scams get through |
+| [No near-copies in the test](docs/adr/0003-no-near-copies.md) | copies make a model look better than it is | less impressive numbers |
+| [Undo disguises first](docs/adr/0004-undisguise-first.md) | the model should read what a person reads | other alphabets become a mixture |
+| [Friends send links too](docs/adr/0005-links-in-normal-messages.md) | the old data has almost no friendly links | fewer scams are caught |
+
 ## 🔒 Security
 
 Messages are never stored, not in a file, a log or an error answer. The container is reachable only from this
