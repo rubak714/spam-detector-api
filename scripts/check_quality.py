@@ -1,7 +1,7 @@
 """Stop a worse model before it is published.
 
 Train first, then run: python scripts/check_quality.py
-The limits sit a little below the measured results, so that small differences between computers pass.
+The limits sit a little below the measured results, so small differences between computers pass.
 """
 
 import json
