@@ -104,7 +104,7 @@ lower.
 
 | Newer messages in training | New scams caught |
 |---|---|
-| 0 | 75.4% |
+| 0 | 46.3% |
 | 200 | 41.4% |
 | 1,000 | 80.3% |
 | 3,000 | 91.0% |
@@ -113,8 +113,6 @@ lower.
 
 After about 3,000 messages more of the same data does not help. The drop at 200 is real: with only 100
 notices, 5 in 1,000 means that not a single one may be flagged, so the threshold becomes very strict.
-And the 75.4% without newer data is not a bargain, because that model also flags two of three genuine
-notices.
 
 ## How fast is it?
 

@@ -17,7 +17,7 @@ that let other software use it.
 
 The first version learned only from messages published in 2011. It missed most modern scams and
 flagged real verification codes. This version also learns from newer messages. On ones it had never
-seen, it catches **91% of reported modern scams**, up from 75%. It still gets things wrong, and
+seen, it catches **91% of reported modern scams**, up from 47%. It still gets things wrong, and
 [Limits](#limits) says where.
 
 > **Before you read on:** Claude, an AI assistant, wrote the code, tests and docs here.
@@ -85,18 +85,18 @@ messages differ.
 | Messages the model has never seen | How many | 2011 data only | With newer data | Likely range |
 |---|---|---|---|---|
 | **🎣 Spam caught** | | | | |
-| Real modern scams that people reported | 2,859 | 2,153 (75.3%) | **2,609 (91.3%)** | 90.2% to 92.2% |
-| Real phishing from public SMS gateways | 1,221 | 1,115 (91.3%) | **1,169 (95.7%)** | 94.5% to 96.7% |
-| Hard modern scams, invented | 38 | 30 (78.9%) | **29 (76.3%)** | 60.8% to 87.0% |
-| Real spam from 2011 | 120 | 112 (93.3%) | **108 (90.0%)** | 83.3% to 94.2% |
+| Real modern scams that people reported | 2,859 | 1,339 (46.8%) | **2,609 (91.3%)** | 90.2% to 92.2% |
+| Real phishing from public SMS gateways | 1,221 | 891 (73.0%) | **1,169 (95.7%)** | 94.5% to 96.7% |
+| Hard modern scams, invented | 38 | 19 (50.0%) | **29 (76.3%)** | 60.8% to 87.0% |
+| Real spam from 2011 | 120 | 109 (90.8%) | **108 (90.0%)** | 83.3% to 94.2% |
 | **🔕 Normal messages flagged** | | | | |
-| Bank, delivery and code notices, generated | 1,542 | 1,016 (65.9%) | **0 (0.0%)** | 0.0% to 0.2% |
-| Hard notices that look like scams, invented | 47 | 29 (61.7%) | **4 (8.5%)** | 3.4% to 19.9% |
-| Real personal messages from 2011 | 901 | 5 (0.6%) | **6 (0.7%)** | 0.3% to 1.5% |
+| Bank, delivery and code notices, generated | 1,542 | 585 (37.9%) | **0 (0.0%)** | 0.0% to 0.2% |
+| Hard notices that look like scams, invented | 47 | 15 (31.9%) | **4 (8.5%)** | 3.4% to 19.9% |
+| Real personal messages from 2011 | 901 | 2 (0.2%) | **6 (0.7%)** | 0.3% to 1.5% |
 <!-- results:end -->
 
-Precision, the share of flagged messages that really are spam, went from 95.7% to 94.7% on the 2011
-messages and from 50.8% to 87.9% on the hard modern ones.
+Precision, the share of flagged messages that really are spam, went from 98.2% to 94.7% on the 2011
+messages and from 55.9% to 87.9% on the hard modern ones.
 
 So the newer messages help a lot with modern texts and cost a little on old ones. The full output is
 in [reports/metrics.json](reports/metrics.json).
