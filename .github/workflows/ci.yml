@@ -18,6 +18,18 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: pytest
+  model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt -e .
+      - run: python -m spam_detector.data
+      - run: python -m spam_detector.train
+      - run: python scripts/check_quality.py
   docker:
     runs-on: ubuntu-latest
     steps:
