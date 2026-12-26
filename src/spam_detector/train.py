@@ -105,35 +105,14 @@ def evaluate(model: SpamModel, tests: dict[str, Dataset]) -> dict:
 
 
 def main() -> None:
-    old_train, old_test = dataset.split(dataset.deduplicate(dataset.load_2011()))
-    scam_train, scam_test = dataset.split(dataset.deduplicate(dataset.load_scam_reports()))
-    notice_train, notice_test = dataset.split(dataset.deduplicate(dataset.load_notices()))
-    tests = {
-        "messages_2011": old_test,
-        "scam_reports": scam_test,
-        "generated_notices": notice_test,
-        "hard_cases": dataset.load_hard_cases(),
-        "gateway_phishing": dataset.load_gateway_phishing(),
-    }
-    # As many scams as notices, so that neither kind of modern message dominates.
-    scam_train = Dataset(
-        scam_train.texts[: len(notice_train)], scam_train.labels[: len(notice_train)]
-    )
-    old_train, scam_train, notice_train = (
-        dataset.without_copies(c, list(tests.values()))
-        for c in (old_train, scam_train, notice_train)
-    )
-
-    model = fit([old_train, scam_train, notice_train])
+    collections = dataset.load_collections()
+    model = fit(list(collections.train.values()))
+    only_2011 = fit([collections.train["messages_2011"]])
     model.metrics |= {
         "max_false_alarm_rate": MAX_FALSE_ALARM_RATE,
-        "training_messages": {
-            "messages_2011": len(old_train),
-            "scam_reports": len(scam_train),
-            "generated_notices": len(notice_train),
-        },
-        "test": evaluate(model, tests),
-        "test_when_trained_on_2011_only": evaluate(fit([old_train]), tests),
+        "training_messages": {name: len(d) for name, d in collections.train.items()},
+        "test": evaluate(model, collections.tests),
+        "test_when_trained_on_2011_only": evaluate(only_2011, collections.tests),
     }
     model.save()
     REPORT_PATH.parent.mkdir(exist_ok=True)

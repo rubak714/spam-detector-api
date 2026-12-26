@@ -175,6 +175,36 @@ def without_copies(data: Dataset, others: list[Dataset]) -> Dataset:
     return Dataset([t for t, _ in kept], [y for _, y in kept])
 
 
+@dataclass(frozen=True)
+class Collections:
+    train: dict[str, Dataset]
+    tests: dict[str, Dataset]
+    # Real scam reports used neither for training nor for the final test. Experiments use these.
+    spare_scams: Dataset
+
+
+def load_collections() -> Collections:
+    old_train, old_test = split(deduplicate(load_2011()))
+    scams, scam_test = split(deduplicate(load_scam_reports()))
+    notice_train, notice_test = split(deduplicate(load_notices()))
+    tests = {
+        "messages_2011": old_test,
+        "scam_reports": scam_test,
+        "generated_notices": notice_test,
+        "hard_cases": load_hard_cases(),
+        "gateway_phishing": load_gateway_phishing(),
+    }
+    # As many scams as notices, so that neither kind of modern message dominates.
+    n = len(notice_train)
+    train = {
+        "messages_2011": old_train,
+        "scam_reports": Dataset(scams.texts[:n], scams.labels[:n]),
+        "generated_notices": notice_train,
+    }
+    train = {name: without_copies(d, list(tests.values())) for name, d in train.items()}
+    return Collections(train, tests, Dataset(scams.texts[n:], scams.labels[n:]))
+
+
 def download() -> None:
     MODERN.mkdir(exist_ok=True)
     for name, (url, sha256) in DOWNLOADS.items():
