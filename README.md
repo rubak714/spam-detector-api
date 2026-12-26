@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/rubak714/spam-detector-api/actions/workflows/ci.yml/badge.svg)](https://github.com/rubak714/spam-detector-api/actions/workflows/ci.yml)
 
-![The demo page marks the words that pushed a message towards spam](docs/demo.png)
+![The demo page marks the words that pushed a message towards spam](docs/screenshots/one-message.png)
 
 Built with Python, scikit-learn, FastAPI and Docker.
 [Run it](#run-it) · [Results](#results) · [Limits](#limits) · [How this was built, honestly](#how-this-was-built-honestly)
