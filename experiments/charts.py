@@ -34,10 +34,11 @@ def bars(name: str, title: str, rows: list[tuple[str, float, str]], color=BLUE) 
     left, full, parts = 290, 380, []
     for i, (label, share, value) in enumerate(rows):
         y = 62 + i * 34
-        width = max(share * full, 1)
+        width = max(share * full, 5)
         parts.append(text(left - 12, y + 14, label, anchor="end"))
-        parts.append(f'<rect x="{left}" y="{y}" width="{width:.1f}" height="20" rx="4" ')
-        parts.append(f'fill="{color}"/>')
+        # Square at the start, round at the end.
+        parts.append(f'<path d="M{left} {y}h{width - 4:.1f}a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4')
+        parts.append(f'H{left}z" fill="{color}"/>')
         parts.append(text(left + width + 8, y + 14, value, bold=True))
     save(name, title, 62 + len(rows) * 34 + 14, parts)
 
@@ -67,13 +68,18 @@ def lines(
     for i, label in enumerate(x_labels):
         parts.append(text(x_of(i), bottom + 20, label, size=12, color=SOFT, anchor="middle"))
     parts.append(text((left + right) / 2, bottom + 42, x_title, color=SOFT, anchor="middle"))
-    for label, color, shares in series:
+    for _, color, shares in series:
         points = [(x_of(i), y_of(s)) for i, s in enumerate(shares)]
         path = "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in points)
         parts.append(f'<path d="{path}" fill="none" stroke="{color}" stroke-width="2"/>')
         for x, y in points:
             parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="{color}" ')
             parts.append('stroke="#ffffff" stroke-width="2"/>')
-        x, y = points[-1]
-        parts.append(text(x + 14, y + 4, f"{shares[-1]:.0%} {label}"))
+    # Names at the ends of the lines, moved apart when the lines end close together.
+    previous = 0.0
+    for label, color, shares in sorted(series, key=lambda s: -s[2][-1]):
+        y = max(y_of(shares[-1]), previous + 20)
+        previous = y
+        parts.append(f'<circle cx="{right + 6}" cy="{y:.1f}" r="4.5" fill="{color}"/>')
+        parts.append(text(right + 16, y + 4, f"{shares[-1]:.0%} {label}"))
     save(name, title, bottom + 60, parts)
