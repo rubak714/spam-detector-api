@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · Spam Detector</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<main class="wide">
+  <nav><a href=".">One message</a><a href="inbox">Many messages</a><a href="dashboard" aria-current="page">Dashboard</a></nav>
+  <h1>Dashboard</h1>
+  <p class="soft" id="since">Loading…</p>
+
+  <h2>This server</h2>
+  <div class="tiles">
+    <div class="tile t-blue"><span>📨 Messages checked</span><strong id="checked"></strong></div>
+    <div class="tile t-red"><span>⚠ Flagged as spam</span><strong id="spam"></strong></div>
+    <div class="tile t-green"><span>✓ Let through</span><strong id="normal"></strong></div>
+    <div class="tile t-violet"><span>🎚 Called spam from</span><strong id="threshold"></strong></div>
+  </div>
+  <section class="card">
+    <h3>How sure the model was</h3>
+    <p class="soft">Number of messages by spam probability</p>
+    <div id="histogram"></div>
+  </section>
+
+  <h2>The model on messages it had never seen</h2>
+  <div class="legend"><span><i class="old"></i>trained on 2011 data only</span><span><i class="new"></i>with newer data</span></div>
+  <div class="columns">
+    <section class="card"><h3>🎣 Spam caught</h3><p class="soft">Longer is better</p><div id="caught"></div></section>
+    <section class="card"><h3>🔕 Normal messages flagged</h3><p class="soft">Shorter is better</p><div id="flagged"></div></section>
+  </div>
+
+  <h2>What it learned from</h2>
+  <div class="tiles" id="training"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const NAMES = {
+  messages_2011: "Messages from 2011",
+  scam_reports: "Reported modern scams",
+  generated_notices: "Generated notices",
+  hard_cases: "Hard cases, invented",
+  gateway_phishing: "Phishing from gateways",
+};
+const number = (n) => n.toLocaleString("en");
+const percent = (share) => (share * 100).toFixed(1) + "%";
+
+function element(tag, className, text = "") {
+  const e = document.createElement(tag);
+  e.className = className;
+  e.textContent = text;
+  return e;
+}
+
+function bar(className, share, count, total) {
+  const line = element("div", "bar");
+  const fill = element("i", className);
+  fill.style.width = `${share * 80}%`;
+  line.title = `${number(count)} of ${number(total)}`;
+  line.append(fill, element("b", "", percent(share)));
+  return line;
+}
+
+function compare(target, metrics, count, total) {
+  for (const name of Object.keys(metrics.test)) {
+    const size = metrics.test[name][total];
+    if (!size) continue;
+    const group = element("div", "group");
+    group.append(element("div", "", `${NAMES[name]} (${number(size)})`));
+    for (const [className, results] of [["old", metrics.test_when_trained_on_2011_only], ["new", metrics.test]]) {
+      group.append(bar(className, results[name][count] / size, results[name][count], size));
+    }
+    target.append(group);
+  }
+}
+
+function showStats(stats) {
+  $("since").textContent = `Counting since ${new Date(stats.since).toLocaleString("en-GB")}. No message is stored.`;
+  for (const key of ["checked", "spam", "normal"]) $(key).textContent = number(stats[key]);
+  const highest = Math.max(...stats.histogram, 1);
+  $("histogram").replaceChildren(...stats.histogram.map((count, i) => {
+    const column = element("div", "column");
+    const fill = element("i", "");
+    fill.style.height = `${(count / highest) * 120}px`;
+    column.title = `${i * 10}% to ${i * 10 + 10}%: ${number(count)}`;
+    column.append(element("b", "", count ? number(count) : ""), fill, element("span", "", `${i * 10}%`));
+    return column;
+  }));
+}
+
+async function load(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(response.status);
+  return response.json();
+}
+
+async function refresh() {
+  try {
+    showStats(await load("stats"));
+  } catch {
+    $("since").textContent = "The server does not answer. The numbers below may be old.";
+  }
+}
+
+load("metrics").then((metrics) => {
+  $("threshold").textContent = percent(metrics.threshold);
+  compare($("caught"), metrics, "spam_caught", "spam");
+  compare($("flagged"), metrics, "false_alarms", "normal");
+  for (const [name, count] of Object.entries(metrics.training_messages)) {
+    const tile = element("div", "tile t-plain");
+    tile.append(element("span", "", NAMES[name]), element("strong", "", number(count)));
+    $("training").append(tile);
+  }
+});
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

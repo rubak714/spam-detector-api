@@ -177,3 +177,8 @@ def demo() -> FileResponse:
 @app.get("/inbox", include_in_schema=False)
 def inbox() -> FileResponse:
     return FileResponse(STATIC / "inbox.html")
+
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard() -> FileResponse:
+    return FileResponse(STATIC / "dashboard.html")

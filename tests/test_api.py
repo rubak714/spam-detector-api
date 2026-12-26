@@ -114,7 +114,7 @@ def test_browsers_are_told_to_be_careful(client, path):
     assert headers["referrer-policy"] == "no-referrer"
 
 
-@pytest.mark.parametrize("path", ["/", "/inbox"])
+@pytest.mark.parametrize("path", ["/", "/inbox", "/dashboard"])
 def test_message_is_shown_as_text_never_as_html(client, path):
     page = client.get(path).text
     assert "innerHTML" not in page

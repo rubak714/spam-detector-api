@@ -33,3 +33,27 @@ nav a[aria-current] { color: var(--ink); font-weight: 600; border-bottom: 2px so
 .badge { flex: none; width: 120px; padding: 2px 8px; border-radius: 6px; font-size: 14px; font-weight: 600; }
 .badge.spam { background: rgba(var(--spam), .15); }
 .badge.ham { background: rgba(var(--ham), .15); }
+:root { --old: #f47230; --new: #257de0; }
+@media (prefers-color-scheme: dark) { :root { --old: #e76624; --new: #338ced; } }
+main.wide { max-width: 1000px; }
+h2 { font-size: 20px; margin: 36px 0 12px; }
+h3 { font-size: 16px; margin: 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.tile { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 10px; color: #fff; }
+.tile strong { font-size: 30px; line-height: 1.2; min-height: 36px; }
+.t-blue { background: #1b64be; } .t-red { background: #b3352b; } .t-green { background: #0b7a43; } .t-violet { background: #5b3fd0; }
+.t-plain { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-top: 12px; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 20px; }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; }
+i.old { background: var(--old); } i.new { background: var(--new); }
+.group { margin-top: 16px; }
+.bar { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.bar i { height: 16px; min-width: 2px; border-radius: 0 4px 4px 0; }
+.bar b { font-size: 14px; }
+#histogram { display: flex; align-items: flex-end; gap: 4px; margin-top: 12px; }
+.column { flex: 1; display: flex; flex-direction: column; align-items: center; font-size: 13px; color: var(--soft); }
+.column i { width: 100%; max-width: 48px; background: var(--new); border-radius: 4px 4px 0 0; }
+.column b { color: var(--ink); }
+.column span { width: 100%; text-align: center; border-top: 1px solid var(--line); }
