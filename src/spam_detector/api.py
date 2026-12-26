@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
 from .model import MODEL_PATH, SpamModel, load_model
@@ -100,6 +101,9 @@ def explain_bad_input(request: Request, error: RequestValidationError) -> JSONRe
     """Say what is wrong without sending the message back: it may be huge, or not valid text."""
     detail = [{"loc": e["loc"], "msg": e["msg"], "type": e["type"]} for e in error.errors()]
     return JSONResponse({"detail": detail}, status_code=422)
+
+
+app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
 def get_model(request: Request) -> SpamModel:

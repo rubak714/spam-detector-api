@@ -117,3 +117,7 @@ def test_browsers_are_told_to_be_careful(client, path):
 def test_message_is_shown_as_text_never_as_html(client):
     page = client.get("/").text
     assert "innerHTML" not in page
+
+
+def test_style_sheet_is_served(client):
+    assert client.get("/static/style.css").headers["content-type"].startswith("text/css")

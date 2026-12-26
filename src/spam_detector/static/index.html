@@ -5,27 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spam Detector</title>
 <link rel="icon" href="data:,">
-<style>
-  :root { color-scheme: light dark; --bg:#f6f7f8; --card:#fff; --ink:#1b2126; --soft:#5a6670; --line:#d5dbe0; --spam:196,60,40; --ham:20,120,130; --act:#1b2126; --act-ink:#fff; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#14181b; --card:#1d2327; --ink:#e8ecef; --soft:#9aa7b1; --line:#364047; --spam:240,110,85; --ham:80,185,195; --act:#e8ecef; --act-ink:#14181b; } }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
-  main { max-width: 680px; margin: 0 auto; padding: 48px 16px; }
-  h1 { font-size: 28px; margin: 0 0 4px; }
-  p { margin: 0; }
-  .soft { color: var(--soft); }
-  form, #result { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin-top: 24px; }
-  label { display: block; font-weight: 600; margin-bottom: 8px; }
-  textarea { width: 100%; min-height: 96px; padding: 10px; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; resize: vertical; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: none; color: inherit; cursor: pointer; }
-  button[type=submit] { background: var(--act); color: var(--act-ink); border-color: var(--act); }
-  :focus-visible { outline: 2px solid rgb(var(--ham)); outline-offset: 2px; }
-  #verdict { font-size: 22px; font-weight: 700; }
-  .spam { color: rgb(var(--spam)); } .ham { color: rgb(var(--ham)); }
-  #message { margin: 16px 0; font-size: 18px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
-  mark { color: inherit; border-radius: 3px; padding: 2px 1px; }
-</style>
+<link rel="stylesheet" href="static/style.css">
 </head>
 <body>
 <main>
