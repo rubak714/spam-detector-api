@@ -8,20 +8,20 @@
     {
       "features": "analyze_with_pairs",
       "alpha": 0.1,
-      "average_precision": 0.9962
+      "average_precision": 0.9963
     },
     {
       "features": "analyze_tokens",
       "alpha": 0.01,
-      "average_precision": 0.9925
+      "average_precision": 0.9924
     },
     {
       "features": "analyze_with_pairs",
       "alpha": 0.01,
-      "average_precision": 0.9964
+      "average_precision": 0.9965
     }
   ],
-  "threshold": 0.9424,
+  "threshold": 0.9463,
   "max_false_alarm_rate": 0.005,
   "training_messages": {
     "messages_2011": 4080,
@@ -39,10 +39,10 @@
     },
     "scam_reports": {
       "spam": 2859,
-      "spam_caught": 2615,
+      "spam_caught": 2609,
       "normal": 0,
       "false_alarms": 0,
-      "recall": 0.9147
+      "recall": 0.9126
     },
     "generated_notices": {
       "spam": 0,
@@ -52,18 +52,18 @@
     },
     "hard_cases": {
       "spam": 38,
-      "spam_caught": 30,
+      "spam_caught": 29,
       "normal": 47,
       "false_alarms": 4,
-      "recall": 0.7895,
-      "precision": 0.8824
+      "recall": 0.7632,
+      "precision": 0.8788
     },
     "gateway_phishing": {
       "spam": 1221,
-      "spam_caught": 1173,
+      "spam_caught": 1169,
       "normal": 0,
       "false_alarms": 0,
-      "recall": 0.9607
+      "recall": 0.9574
     }
   },
   "test_when_trained_on_2011_only": {
@@ -77,10 +77,10 @@
     },
     "scam_reports": {
       "spam": 2859,
-      "spam_caught": 2152,
+      "spam_caught": 2153,
       "normal": 0,
       "false_alarms": 0,
-      "recall": 0.7527
+      "recall": 0.7531
     },
     "generated_notices": {
       "spam": 0,
@@ -90,11 +90,11 @@
     },
     "hard_cases": {
       "spam": 38,
-      "spam_caught": 29,
+      "spam_caught": 30,
       "normal": 47,
       "false_alarms": 29,
-      "recall": 0.7632,
-      "precision": 0.5
+      "recall": 0.7895,
+      "precision": 0.5085
     },
     "gateway_phishing": {
       "spam": 1221,

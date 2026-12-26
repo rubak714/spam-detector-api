@@ -6,6 +6,7 @@ API point at the exact words behind a prediction.
 """
 
 import re
+import unicodedata
 from dataclasses import dataclass
 
 TOKEN_PATTERN = re.compile(
@@ -35,12 +36,35 @@ class Feature:
     tokens: tuple[Token, ...]
 
 
+# Cyrillic and Greek letters that look like Latin ones.
+LOOKALIKES = str.maketrans(
+    "асеорхуіѕјԁһАВСЕНІЈКМОРЅТХУοαιΑΒΕΖΗΙΚΜΝΟΡΤΥΧ",
+    "aceopxyisjdhABCEHIJKMOPSTXYoaiABEZHIKMNOPTYX",
+)
+
+
+def undisguise(text: str) -> tuple[str, list[int]]:
+    """The text as a person reads it, and for each character its position in the original.
+
+    Scammers hide words from filters with bold letters, lookalike letters and invisible characters.
+    """
+    plain, positions = [], []
+    for i, original in enumerate(text):
+        if unicodedata.category(original) == "Cf":  # invisible
+            continue
+        for character in unicodedata.normalize("NFKC", original).translate(LOOKALIKES):
+            plain.append(character)
+            positions.append(i)
+    return "".join(plain), positions
+
+
 def tokenize(text: str) -> list[Token]:
+    plain, positions = undisguise(text)
     tokens = []
-    for match in TOKEN_PATTERN.finditer(text):
+    for match in TOKEN_PATTERN.finditer(plain):
         kind = match.lastgroup
         name = match.group().lower().replace("’", "'") if kind == "word" else f"<{kind}>"
-        tokens.append(Token(name, match.start(), match.end()))
+        tokens.append(Token(name, positions[match.start()], positions[match.end() - 1] + 1))
     return tokens
 
 

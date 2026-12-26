@@ -29,3 +29,18 @@ def test_spans_point_at_the_original_text():
 
 def test_analyzer_adds_adjacent_pairs():
     assert analyze_with_pairs("call me now") == ["call", "me", "now", "call me", "me now"]
+
+
+@pytest.mark.parametrize(
+    "disguised",
+    [
+        "cl\u200baim your pr\u200bize",
+        "сlаim уоur рrizе",
+        "𝗰𝗹𝗮𝗶𝗺 𝘆𝗼𝘂𝗿 𝗽𝗿𝗶𝘇𝗲",
+        "ｃｌａｉｍ your prize",
+    ],
+)
+def test_sees_through_disguised_letters(disguised):
+    tokens = tokenize(disguised)
+    assert [t.feature for t in tokens] == ["claim", "your", "prize"]
+    assert " ".join(disguised[t.start : t.end] for t in tokens) == disguised

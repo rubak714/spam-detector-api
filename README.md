@@ -85,9 +85,9 @@ messages differ.
 | Messages the model has never seen | How many | 2011 data only | With newer data |
 |---|---|---|---|
 | **🎣 Spam caught** | | | |
-| Real modern scams that people reported | 2,859 | 2,152 (75.3%) | **2,615 (91.5%)** |
-| Real phishing from public SMS gateways | 1,221 | 1,115 (91.3%) | **1,173 (96.1%)** |
-| Hard modern scams, invented | 38 | 29 (76.3%) | **30 (78.9%)** |
+| Real modern scams that people reported | 2,859 | 2,153 (75.3%) | **2,609 (91.3%)** |
+| Real phishing from public SMS gateways | 1,221 | 1,115 (91.3%) | **1,169 (95.7%)** |
+| Hard modern scams, invented | 38 | 30 (78.9%) | **29 (76.3%)** |
 | Real spam from 2011 | 120 | 112 (93.3%) | **108 (90.0%)** |
 | **🔕 Normal messages flagged** | | | |
 | Bank, delivery and code notices, generated | 1,542 | 1,016 (65.9%) | **0 (0.0%)** |
@@ -96,7 +96,7 @@ messages differ.
 <!-- results:end -->
 
 Precision, the share of flagged messages that really are spam, went from 95.7% to 94.7% on the 2011
-messages and from 50.0% to 88.2% on the hard modern ones.
+messages and from 50.8% to 87.9% on the hard modern ones.
 
 So the newer messages help a lot with modern texts and cost a little on old ones. The full output is
 in [reports/metrics.json](reports/metrics.json).
@@ -120,7 +120,7 @@ How far to trust this:
 - **Links, prices and phone numbers become shared tokens.** The model learns "contains a phone
   number", not one particular number.
 - **Word pairs earn their place now.** On the 2011 messages alone they did not help. With the newer
-  ones they raise average precision in cross-validation from 0.993 to 0.996.
+  ones they raise average precision in cross-validation from 0.993 to 0.997.
 - **The threshold limits false alarms.** It is set so that at most 1 in 200 normal messages is
   flagged in cross-validation, for the personal messages and the notices separately.
 - **Explanations are exact.** TF-IDF plus logistic regression is linear, so each word's share of the
