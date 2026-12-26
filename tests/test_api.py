@@ -78,7 +78,7 @@ def test_huge_request_is_refused(client):
 
 def test_documentation_lists_every_endpoint(client):
     paths = client.get("/openapi.json").json()["paths"]
-    assert set(paths) == {"/predict", "/predict/batch", "/metrics", "/health"}
+    assert set(paths) == {"/predict", "/predict/batch", "/metrics", "/stats", "/health"}
 
 
 def test_many_requests_at_once_get_their_own_answer(client):
@@ -93,3 +93,14 @@ def test_full_batch_of_escaped_emoji_fits(client):
     message = b'"' + b"\\ud83d\\udc4b" * 2000 + b'"'
     body = b'{"texts": [' + b",".join([message] * 100) + b"]}"
     assert post_raw(client, "/predict/batch", body).status_code == 200
+
+
+def test_stats_count_messages_but_keep_none(client):
+    before = client.get("/stats").json()
+    client.post("/predict", json={"text": SPAM})
+    client.post("/predict/batch", json={"texts": [HAM, HAM]})
+    response = client.get("/stats")
+    after = response.json()
+    assert after["spam"] - before["spam"] == 1
+    assert after["normal"] - before["normal"] == 2
+    assert "prize" not in response.text

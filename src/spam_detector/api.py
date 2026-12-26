@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
 from .model import MODEL_PATH, SpamModel, load_model
+from .stats import Stats
 
 STATIC = Path(__file__).parent / "static"
 MAX_BATCH = 100
@@ -66,6 +67,7 @@ class BatchResponse(BaseModel):
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.model = load_model(MODEL_PATH)
+    app.state.stats = Stats()
     yield
 
 
@@ -95,10 +97,17 @@ def get_model(request: Request) -> SpamModel:
     return request.app.state.model
 
 
+def get_stats(request: Request) -> Stats:
+    return request.app.state.stats
+
+
 Model = Annotated[SpamModel, Depends(get_model)]
+Counter = Annotated[Stats, Depends(get_stats)]
 
 
-def classify(model: SpamModel, texts: list[str]) -> list[Prediction]:
+def classify(model: SpamModel, stats: Stats, texts: list[str]) -> list[Prediction]:
+    probabilities = model.probabilities(texts)
+    stats.record(probabilities, model.threshold)
     return [
         Prediction(
             text=text,
@@ -106,13 +115,13 @@ def classify(model: SpamModel, texts: list[str]) -> list[Prediction]:
             spam_probability=probability,
             threshold=model.threshold,
         )
-        for text, probability in zip(texts, model.probabilities(texts), strict=True)
+        for text, probability in zip(texts, probabilities, strict=True)
     ]
 
 
 @app.post("/predict")
-def predict(body: PredictRequest, model: Model) -> ExplainedPrediction:
-    [prediction] = classify(model, [body.text])
+def predict(body: PredictRequest, model: Model, stats: Counter) -> ExplainedPrediction:
+    [prediction] = classify(model, stats, [body.text])
     explanation = model.explain(body.text)
     strongest = sorted(explanation.words, key=lambda w: w.score, reverse=True)
     # dict.fromkeys drops repeats while keeping the order.
@@ -126,14 +135,20 @@ def predict(body: PredictRequest, model: Model) -> ExplainedPrediction:
 
 
 @app.post("/predict/batch")
-def predict_batch(body: BatchRequest, model: Model) -> BatchResponse:
-    return BatchResponse(predictions=classify(model, body.texts))
+def predict_batch(body: BatchRequest, model: Model, stats: Counter) -> BatchResponse:
+    return BatchResponse(predictions=classify(model, stats, body.texts))
 
 
 @app.get("/metrics")
 def metrics(model: Model) -> dict:
     """How the loaded model was chosen and how it scored on unseen messages."""
     return model.metrics
+
+
+@app.get("/stats")
+def stats(stats: Counter) -> dict:
+    """What this server has judged since it started. No message is stored."""
+    return stats.snapshot()
 
 
 @app.get("/health")
