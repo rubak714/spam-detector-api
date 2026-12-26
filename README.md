@@ -76,6 +76,23 @@ uvicorn spam_detector.api:app
 
 </details>
 
+## 👀 See it
+
+| One message, word by word | A whole inbox, most suspicious first |
+|---|---|
+| ![A parcel scam with the suspicious words in red](docs/screenshots/one-message.png) | ![Six messages sorted by suspicion, three of them marked as spam](docs/screenshots/inbox.png) |
+
+<details>
+<summary>A normal message, and the page on a phone at night</summary>
+
+| Normal | Phone, dark |
+|---|---|
+| ![A message about a late train, marked as normal](docs/screenshots/normal-message.png) | <img src="docs/screenshots/phone-dark.png" width="300" alt="The same page on a small dark screen"> |
+
+</details>
+
+All pictures show the running container.
+
 ## 🔌 Use it
 
 ```bash
