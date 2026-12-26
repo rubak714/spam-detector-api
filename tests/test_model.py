@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from spam_detector.model import load_model
-from spam_detector.train import choose_threshold, score
+from spam_detector.train import choose_threshold, likely_range, score
 
 
 @pytest.mark.parametrize(
@@ -70,3 +70,13 @@ def test_empty_vocabulary_message_gets_the_baseline(model):
     assert model.probabilities(["zzz qqq"])[0] == pytest.approx(
         1 / (1 + math.exp(-explanation.baseline))
     )
+
+
+def test_likely_range_is_wide_for_few_messages():
+    assert likely_range(5, 10) == (0.2366, 0.7634)
+    low, high = likely_range(500, 1000)
+    assert high - low < 0.07
+
+
+def test_likely_range_of_nothing_does_not_promise_nothing():
+    assert likely_range(0, 50)[1] > 0.05

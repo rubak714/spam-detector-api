@@ -5,6 +5,7 @@ messages are scored once, at the end, by the model and by one trained on the 201
 """
 
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -38,7 +39,7 @@ def choose_threshold(normal_probabilities: list[np.ndarray]) -> float:
         allowed = int(len(probabilities) * MAX_FALSE_ALARM_RATE)
         highest_accepted = np.sort(probabilities)[-1 - allowed]
         limits.append(np.nextafter(highest_accepted, 1))
-    # Never call a message spam that is more likely normal, however well the training data separates.
+    # Never call a message spam that is probably normal, however cleanly the data separates.
     return float(max(*limits, 0.5))
 
 
@@ -92,6 +93,15 @@ def fit(collections: list[Dataset]) -> SpamModel:
     )
 
 
+def likely_range(count: int, total: int) -> tuple[float, float]:
+    """95% interval for a share (Wilson). Few messages give a wide range."""
+    z = 1.96
+    share, extra = count / total, z**2 / total
+    middle = (share + extra / 2) / (1 + extra)
+    spread = z / (1 + extra) * math.sqrt(share * (1 - share) / total + extra / (4 * total))
+    return round(max(middle - spread, 0), 4), round(min(middle + spread, 1), 4)
+
+
 def score(labels, predictions) -> dict:
     labels, predictions = np.array(labels, bool), np.array(predictions, bool)
     caught = int((labels & predictions).sum())
@@ -103,6 +113,9 @@ def score(labels, predictions) -> dict:
     }
     if labels.any():
         result["recall"] = round(caught / result["spam"], 4)
+        result["recall_range"] = likely_range(caught, result["spam"])
+    if not labels.all():
+        result["false_alarm_range"] = likely_range(result["false_alarms"], result["normal"])
     if labels.any() and not labels.all():
         result["precision"] = round(caught / max(int(predictions.sum()), 1), 4)
     return result

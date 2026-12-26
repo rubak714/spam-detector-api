@@ -24,19 +24,23 @@ ROWS = [
 
 def table(metrics: dict) -> str:
     before, after = metrics["test_when_trained_on_2011_only"], metrics["test"]
-    lines = ["| Messages the model has never seen | How many | 2011 data only | With newer data |"]
-    lines.append("|---|---|---|---|")
+    columns = ["Messages the model has never seen", "How many", "2011 data only"]
+    columns += ["With newer data", "Likely range"]
+    lines = ["| " + " | ".join(columns) + " |", "|---" * len(columns) + "|"]
     section = None
     for name, collection, count, total in ROWS:
         if count != section:
             section = count
             title = "🎣 Spam caught" if count == "spam_caught" else "🔕 Normal messages flagged"
-            lines.append(f"| **{title}** | | | |")
+            lines.append(f"| **{title}** | | | | |")
         size = after[collection][total]
         cells = [
             f"{r[collection][count]:,} ({r[collection][count] / size:.1%})" for r in (before, after)
         ]
-        lines.append(f"| {name} | {size:,} | {cells[0]} | **{cells[1]}** |")
+        key = "recall_range" if count == "spam_caught" else "false_alarm_range"
+        low, high = after[collection][key]
+        cells.append(f"{low:.1%} to {high:.1%}")
+        lines.append(f"| {name} | {size:,} | {cells[0]} | **{cells[1]}** | {cells[2]} |")
     return "\n".join(lines)
 
 
