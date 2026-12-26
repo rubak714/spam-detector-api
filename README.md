@@ -19,6 +19,17 @@ model learned from real scams that people reported, runs on one computer, and co
 > collection of real ones. An AI assistant wrote the code and the documents, and I say
 > [exactly which parts](docs/AI_ASSISTANCE.md).
 
+⏱️ **In a hurry?** Look at the [results](#-results), the [Failure Museum](docs/FOOTPRINTS.md#-the-failure-museum)
+and the experiment about [a friend's link](docs/experiments.md#is-a-friends-link-mistaken-for-a-scam).
+
+| 🔎 Understand | 🛠️ Use | ✅ Check |
+|---|---|---|
+| [The problem](#-the-problem) | [Start it](#-start-it) | [Results](#-results) |
+| [How it works](#-how-it-works) | [See it](#-see-it) | [Experiments](#-experiments) |
+| [Decisions](#-decisions-and-their-price) | [Use it](#-use-it) | [Tests](#-tests) |
+| [Engineering Footprints](#-rubaiyas-engineering-footprints) | [Beat the model](#-beat-the-model) | [What went wrong](#-what-went-wrong-on-the-way) |
+| [Model card](docs/MODEL_CARD.md) | [Troubleshooting](docs/TROUBLESHOOTING.md) | [Security](#-security) and [limits](#-limits-and-next-steps) |
+
 ## 🧭 The problem
 
 "Your parcel could not be delivered. Pay the fee to reschedule." Many people know this kind of message. A
