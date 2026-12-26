@@ -66,3 +66,15 @@ messages may be lost to stop one more scam?
 "Hi, is this Anna?" is how a wrong number scam starts, and how a real wrong number starts too. No word
 gives it away, so a filter that reads one message cannot solve this. The last two rows are small groups,
 their numbers are rough.
+
+## Does the model read, or only look for links?
+
+`python experiments/without_links.py` removes the links and phone numbers from unused scam reports.
+
+| Scam reports | Caught |
+|---|---|
+| as they are | 92.0% |
+| without links | 88.1% |
+| without links and phone numbers | 87.4% |
+
+It reads the words. Links help, but most scams are recognised without them.
