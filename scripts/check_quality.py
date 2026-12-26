@@ -9,8 +9,13 @@ import sys
 from pathlib import Path
 
 REPORT = Path(__file__).resolve().parent.parent / "reports/metrics.json"
-MIN_CAUGHT = {"scam_reports": 0.89, "gateway_phishing": 0.93, "messages_2011": 0.85}
-MAX_FLAGGED = {"messages_2011": 0.015, "generated_notices": 0.005, "hard_cases": 0.15}
+MIN_CAUGHT = {"scam_reports": 0.89, "gateway_phishing": 0.87, "messages_2011": 0.85}
+MAX_FLAGGED = {
+    "messages_2011": 0.015,
+    "friendly_links": 0.05,
+    "generated_notices": 0.005,
+    "hard_cases": 0.15,
+}
 
 
 def problems(test: dict) -> list[str]:

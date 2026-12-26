@@ -26,4 +26,4 @@ def test_a_model_that_always_says_spam_is_stopped():
     nervous = copy.deepcopy(TEST)
     for result in nervous.values():
         result["false_alarms"] = result["normal"]
-    assert len(problems(nervous)) == 3
+    assert len(problems(nervous)) == 4

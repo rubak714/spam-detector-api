@@ -3,25 +3,25 @@
     {
       "features": "analyze_tokens",
       "alpha": 0.1,
-      "average_precision": 0.9926
+      "average_precision": 0.9919
     },
     {
       "features": "analyze_with_pairs",
       "alpha": 0.1,
-      "average_precision": 0.9963
+      "average_precision": 0.9954
     },
     {
       "features": "analyze_tokens",
       "alpha": 0.01,
-      "average_precision": 0.9924
+      "average_precision": 0.9915
     },
     {
       "features": "analyze_with_pairs",
       "alpha": 0.01,
-      "average_precision": 0.9965
+      "average_precision": 0.9957
     }
   ],
-  "threshold": 0.9463,
+  "threshold": 0.95,
   "max_false_alarm_rate": 0.005,
   "training_messages": {
     "messages_2011": 4080,
@@ -47,13 +47,13 @@
     },
     "scam_reports": {
       "spam": 2859,
-      "spam_caught": 2609,
+      "spam_caught": 2577,
       "normal": 0,
       "false_alarms": 0,
-      "recall": 0.9126,
+      "recall": 0.9014,
       "recall_range": [
-        0.9016,
-        0.9224
+        0.8899,
+        0.9118
       ]
     },
     "generated_notices": {
@@ -68,39 +68,39 @@
     },
     "hard_cases": {
       "spam": 38,
-      "spam_caught": 29,
+      "spam_caught": 25,
       "normal": 47,
       "false_alarms": 4,
-      "recall": 0.7632,
+      "recall": 0.6579,
       "recall_range": [
-        0.6079,
-        0.8701
+        0.4989,
+        0.7879
       ],
       "false_alarm_range": [
         0.0336,
         0.1993
       ],
-      "precision": 0.8788
+      "precision": 0.8621
     },
     "gateway_phishing": {
       "spam": 1221,
-      "spam_caught": 1169,
+      "spam_caught": 1092,
       "normal": 0,
       "false_alarms": 0,
-      "recall": 0.9574,
+      "recall": 0.8943,
       "recall_range": [
-        0.9446,
-        0.9674
+        0.8759,
+        0.9104
       ]
     },
     "friendly_links": {
       "spam": 0,
       "spam_caught": 0,
       "normal": 901,
-      "false_alarms": 93,
+      "false_alarms": 16,
       "false_alarm_range": [
-        0.085,
-        0.1248
+        0.011,
+        0.0287
       ]
     }
   },

@@ -22,8 +22,8 @@ def flagged(model, texts: list[str]) -> float:
 
 def main() -> None:
     collections = load_collections()
-    old, scams, notices = collections.train.values()
-    learn, held_out = split(old)
+    _, scams, notices = collections.train.values()
+    learn, held_out = split(collections.only_2011)
     texts = [t for t, y in zip(held_out.texts, held_out.labels, strict=True) if not y]
     normal = Dataset(texts, [0] * len(texts))
     print("| Training messages with a link | Flagged | Flagged with a link | New scams caught |")

@@ -85,15 +85,15 @@ messages differ.
 | Messages the model has never seen | How many | 2011 data only | With newer data | Likely range |
 |---|---|---|---|---|
 | **🎣 Spam caught** | | | | |
-| Real modern scams that people reported | 2,859 | 1,339 (46.8%) | **2,609 (91.3%)** | 90.2% to 92.2% |
-| Real phishing from public SMS gateways | 1,221 | 891 (73.0%) | **1,169 (95.7%)** | 94.5% to 96.7% |
-| Hard modern scams, invented | 38 | 19 (50.0%) | **29 (76.3%)** | 60.8% to 87.0% |
+| Real modern scams that people reported | 2,859 | 1,339 (46.8%) | **2,577 (90.1%)** | 89.0% to 91.2% |
+| Real phishing from public SMS gateways | 1,221 | 891 (73.0%) | **1,092 (89.4%)** | 87.6% to 91.0% |
+| Hard modern scams, invented | 38 | 19 (50.0%) | **25 (65.8%)** | 49.9% to 78.8% |
 | Real spam from 2011 | 120 | 109 (90.8%) | **108 (90.0%)** | 83.3% to 94.2% |
 | **🔕 Normal messages flagged** | | | | |
 | Bank, delivery and code notices, generated | 1,542 | 585 (37.9%) | **0 (0.0%)** | 0.0% to 0.2% |
 | Hard notices that look like scams, invented | 47 | 15 (31.9%) | **4 (8.5%)** | 3.4% to 19.9% |
 | Real personal messages from 2011 | 901 | 2 (0.2%) | **6 (0.7%)** | 0.3% to 1.5% |
-| The same personal messages with a link | 901 | 37 (4.1%) | **93 (10.3%)** | 8.5% to 12.5% |
+| The same personal messages with a link | 901 | 37 (4.1%) | **16 (1.8%)** | 1.1% to 2.9% |
 <!-- results:end -->
 
 Precision, the share of flagged messages that really are spam, went from 98.2% to 94.7% on the 2011

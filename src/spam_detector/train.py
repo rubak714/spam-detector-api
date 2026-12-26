@@ -131,7 +131,7 @@ def evaluate(model: SpamModel, tests: dict[str, Dataset]) -> dict:
 def main() -> None:
     collections = dataset.load_collections()
     model = fit(list(collections.train.values()))
-    only_2011 = fit([collections.train["messages_2011"]])
+    only_2011 = fit([collections.only_2011])
     model.metrics |= {
         "max_false_alarm_rate": MAX_FALSE_ALARM_RATE,
         "training_messages": {name: len(d) for name, d in collections.train.items()},

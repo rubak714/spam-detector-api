@@ -20,6 +20,7 @@ from .text import analyze_tokens
 
 SEED = 42
 LABELS = {"ham": 0, "spam": 1}
+LINK_SHARE = 0.1  # chosen in experiments/friendly_links.py
 
 # Messages published in 2011, committed to this repository.
 SMS_2011 = Path("data/SMSSpamCollection")
@@ -193,6 +194,7 @@ def with_links(data: Dataset, share: float) -> Dataset:
 class Collections:
     train: dict[str, Dataset]
     tests: dict[str, Dataset]
+    only_2011: Dataset  # the old training messages as they were published
     # Real scam reports used neither for training nor for the final test. Experiments use these.
     spare_scams: Dataset
 
@@ -218,7 +220,10 @@ def load_collections() -> Collections:
         "generated_notices": notice_train,
     }
     train = {name: without_copies(d, list(tests.values())) for name, d in train.items()}
-    return Collections(train, tests, Dataset(scams.texts[n:], scams.labels[n:]))
+    only_2011 = train["messages_2011"]
+    # Almost no message from 2011 has a link, so without this step a link alone looks like a scam.
+    train["messages_2011"] = with_links(only_2011, LINK_SHARE)
+    return Collections(train, tests, only_2011, Dataset(scams.texts[n:], scams.labels[n:]))
 
 
 def fetch(url: str, attempts: int = 4) -> bytes:
