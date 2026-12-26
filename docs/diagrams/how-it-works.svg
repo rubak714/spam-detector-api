@@ -87,8 +87,8 @@
 <text x="598.0" y="500" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">Look up</text>
 <text x="598.0" y="519" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">each word</text>
 <rect x="508" y="536" width="180" height="50" rx="12" fill="#A16207" />
-<text x="598.0" y="556" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">phone +3.2, call +1.9</text>
-<text x="598.0" y="575" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">claim +1.7, prize +1.4</text>
+<text x="598.0" y="556" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">phone +3.1, call +1.9</text>
+<text x="598.0" y="575" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">claim +1.8, prize +1.4</text>
 <path d="M699 532H719" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)"/>
 <rect x="724" y="466" width="196" height="132" rx="12" fill="#fff" stroke="#15803D" stroke-width="2"/>
 <circle cx="744" cy="466" r="14" fill="#15803D"/>
@@ -96,7 +96,7 @@
 <text x="822.0" y="500" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">Add</text>
 <text x="822.0" y="519" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">everything</text>
 <rect x="732" y="536" width="180" height="50" rx="12" fill="#15803D" />
-<text x="822.0" y="556" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">start −3.6, words +13.4</text>
+<text x="822.0" y="556" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">start −3.6, words +13.7</text>
 <text x="822.0" y="575" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">together: 99.99%</text>
 <path d="M923 532H943" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)"/>
 <rect x="948" y="466" width="196" height="132" rx="12" fill="#fff" stroke="#6D28D9" stroke-width="2"/>
@@ -105,7 +105,7 @@
 <text x="1046.0" y="500" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">Compare with</text>
 <text x="1046.0" y="519" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">the limit</text>
 <rect x="956" y="536" width="180" height="50" rx="12" fill="#6D28D9" />
-<text x="1046.0" y="556" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">limit 94.6%</text>
+<text x="1046.0" y="556" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">limit 95.0%</text>
 <text x="1046.0" y="575" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">99.99% is above it</text>
 <text x="600" y="634" font-size="15" fill="#334155" font-weight="600" text-anchor="middle">The answer: spam, with the words that decided it. The message itself is not stored.</text>
 </svg>
