@@ -32,7 +32,7 @@ def predict(text: str) -> tuple[int, dict]:
 
 def main() -> None:
     logs_command = ["docker", "compose", "logs", "api"]
-    scam = "Your parcel is held at the depot. Pay the fee: http://post-redelivery.info/a1"
+    scam = "Your parcel could not be delivered. Pay the fee to reschedule: http://post-redelivery.info/a1"
     checks = {
         "a scam is called spam": predict(scam)[1].get("label") == "spam",
         "a login code is let through": predict("Your verification code is 482913")[1].get("label")
