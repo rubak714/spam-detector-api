@@ -52,3 +52,17 @@ def test_refuses_a_model_from_another_scikit_learn(model, tmp_path, monkeypatch)
 def test_missing_model_says_how_to_make_one(tmp_path):
     with pytest.raises(FileNotFoundError, match="spam_detector.train"):
         load_model(tmp_path / "none.joblib")
+
+
+def test_same_word_twice_shares_the_score(model):
+    words = model.explain("prize and prize").words
+    scores = [w.score for w in words if w.text == "prize"]
+    assert len(scores) == 2
+
+
+def test_empty_vocabulary_message_gets_the_baseline(model):
+    explanation = model.explain("zzz qqq")
+    assert explanation.words == []
+    assert model.probabilities(["zzz qqq"])[0] == pytest.approx(
+        1 / (1 + math.exp(-explanation.baseline))
+    )
