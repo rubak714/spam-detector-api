@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 690" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">How the Spam Detector API works</title><desc id="d">Above, learning: three message collections are cleaned, a model is trained, a limit for false alarms is set, and the finished model is saved. Unseen messages test it. Below, answering: a message is undisguised, cut into words, each word gets a score, the scores are added, and the result is compared with the limit.</desc>
+<defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker>
+<linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F59E0B"/><stop offset="1" stop-color="#B45309"/></linearGradient>
+<linearGradient id="tr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#6D28D9"/></linearGradient>
+<linearGradient id="li" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EC4899"/><stop offset="1" stop-color="#BE185D"/></linearGradient>
+<linearGradient id="mo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
+<linearGradient id="te" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F97316"/><stop offset="1" stop-color="#C2410C"/></linearGradient>
+</defs>
+<rect x="0" y="0" width="1200" height="690" rx="20" fill="#F8FAFC" stroke="#CBD5E1"/>
+<rect x="30" y="30" width="1140" height="310" rx="16" fill="#ECFDF5" stroke="#10B981" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="600" y="58" font-size="17" fill="#047857" font-weight="700" text-anchor="middle">LEARNING, ONCE</text>
+<text x="600" y="79" font-size="13" fill="#475569" font-weight="400" text-anchor="middle">happens while the container image is built</text>
+<rect x="52" y="98" width="206" height="66" rx="12" fill="#047857" />
+<text x="155" y="127" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">4,080 messages</text>
+<text x="155" y="147" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">from 2011, real</text>
+<rect x="52" y="174" width="206" height="66" rx="12" fill="#0F766E" />
+<text x="155" y="203" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">6,164 scams</text>
+<text x="155" y="223" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">reported by people, real</text>
+<rect x="52" y="250" width="206" height="66" rx="12" fill="#0369A1" />
+<text x="155" y="279" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">6,164 notices</text>
+<text x="155" y="299" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">codes and parcels, generated</text>
+<rect x="312" y="98" width="150" height="134" rx="14" fill="url(#cl)" />
+<g transform="translate(387.0 126)">
+<path d="M-12 -10H12L3 2V12L-3 9V2z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="387.0" y="166" font-size="16.5" fill="#fff" font-weight="700" text-anchor="middle">clean</text>
+<text x="387.0" y="187" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">merge near-copies,</text>
+<text x="387.0" y="204" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">hide link details</text>
+<rect x="506" y="98" width="150" height="134" rx="14" fill="url(#tr)" />
+<g transform="translate(581.0 126)">
+<path d="M-14 10L-6 0L2 5L13 -10M5 -10H13V-2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="581.0" y="166" font-size="16.5" fill="#fff" font-weight="700" text-anchor="middle">train</text>
+<text x="581.0" y="187" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">logistic regression</text>
+<text x="581.0" y="204" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">on words and pairs</text>
+<rect x="700" y="98" width="150" height="134" rx="14" fill="url(#li)" />
+<g transform="translate(775.0 126)">
+<path d="M0 -12A12 12 0 1 0 0.1 -12M0 -5A5 5 0 1 0 0.1 -5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="775.0" y="166" font-size="16.5" fill="#fff" font-weight="700" text-anchor="middle">set the limit</text>
+<text x="775.0" y="187" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">5 false alarms in</text>
+<text x="775.0" y="204" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">1,000 at most</text>
+<rect x="894" y="98" width="206" height="134" rx="14" fill="url(#mo)" />
+<g transform="translate(997.0 126)">
+<path d="M-13 -7L0 -13L13 -7V8L0 14L-13 8zM-13 -7L0 -1L13 -7M0 -1V14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="997.0" y="166" font-size="16.5" fill="#fff" font-weight="700" text-anchor="middle">model file</text>
+<text x="997.0" y="187" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">0.6 MB, with its limit</text>
+<text x="997.0" y="204" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">and its test results</text>
+<path d="M258 131H276Q284 131 284 139V157Q284 165 292 165H304" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)"/>
+<path d="M258 207H276Q284 207 284 199V173Q284 165 292 165H304" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)"/>
+<path d="M258 283H270Q284 283 284 269V179Q284 165 292 165H304" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)"/>
+<path d="M464 165H498" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)"/>
+<path d="M658 165H692" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)"/>
+<path d="M852 165H886" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)"/>
+<rect x="506" y="262" width="594" height="58" rx="12" fill="url(#te)" />
+<text x="803" y="287" font-size="16" fill="#fff" font-weight="700" text-anchor="middle">6,728 other messages test it</text>
+<text x="803" y="307" font-size="12.5" fill="#fff" font-weight="400" text-anchor="middle">never used for training, near-copies of them removed from the training data</text>
+<path d="M997 260V240" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)"/>
+<path d="M1102 165H1128Q1140 165 1140 177V352" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)"/>
+<rect x="30" y="360" width="1140" height="300" rx="16" fill="#FDF2F8" stroke="#EC4899" stroke-width="2"/>
+<text x="600" y="390" font-size="17" fill="#9D174D" font-weight="700" text-anchor="middle">ANSWERING, ABOUT 2 MILLISECONDS FOR EACH MESSAGE</text>
+<rect x="140" y="404" width="920" height="34" rx="17" fill="#fff" stroke="#CBD5E1"/>
+<text x="600" y="426" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">“WINNER! Claim your £1000 prize now, call 09061701461”</text>
+<rect x="52" y="466" width="196" height="132" rx="12" fill="#fff" stroke="#B91C1C" stroke-width="2"/>
+<circle cx="72" cy="466" r="14" fill="#B91C1C"/>
+<text x="72" y="471" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+<text x="150.0" y="500" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">Read it like</text>
+<text x="150.0" y="519" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">a person</text>
+<rect x="60" y="536" width="180" height="50" rx="12" fill="#B91C1C" />
+<text x="150.0" y="556" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">bold, invisible, Cyrillic</text>
+<text x="150.0" y="575" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">become plain letters</text>
+<path d="M251 532H271" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)"/>
+<rect x="276" y="466" width="196" height="132" rx="12" fill="#fff" stroke="#C2410C" stroke-width="2"/>
+<circle cx="296" cy="466" r="14" fill="#C2410C"/>
+<text x="296" y="471" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+<text x="374.0" y="500" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">Cut it into</text>
+<text x="374.0" y="519" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">words</text>
+<rect x="284" y="536" width="180" height="50" rx="12" fill="#C2410C" />
+<text x="374.0" y="556" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">£1000 → price</text>
+<text x="374.0" y="575" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">09061… → phone</text>
+<path d="M475 532H495" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)"/>
+<rect x="500" y="466" width="196" height="132" rx="12" fill="#fff" stroke="#A16207" stroke-width="2"/>
+<circle cx="520" cy="466" r="14" fill="#A16207"/>
+<text x="520" y="471" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+<text x="598.0" y="500" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">Look up</text>
+<text x="598.0" y="519" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">each word</text>
+<rect x="508" y="536" width="180" height="50" rx="12" fill="#A16207" />
+<text x="598.0" y="556" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">phone +3.2, call +1.9</text>
+<text x="598.0" y="575" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">claim +1.7, prize +1.4</text>
+<path d="M699 532H719" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)"/>
+<rect x="724" y="466" width="196" height="132" rx="12" fill="#fff" stroke="#15803D" stroke-width="2"/>
+<circle cx="744" cy="466" r="14" fill="#15803D"/>
+<text x="744" y="471" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">4</text>
+<text x="822.0" y="500" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">Add</text>
+<text x="822.0" y="519" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">everything</text>
+<rect x="732" y="536" width="180" height="50" rx="12" fill="#15803D" />
+<text x="822.0" y="556" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">start −3.6, words +13.4</text>
+<text x="822.0" y="575" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">together: 99.99%</text>
+<path d="M923 532H943" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#m)"/>
+<rect x="948" y="466" width="196" height="132" rx="12" fill="#fff" stroke="#6D28D9" stroke-width="2"/>
+<circle cx="968" cy="466" r="14" fill="#6D28D9"/>
+<text x="968" y="471" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">5</text>
+<text x="1046.0" y="500" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">Compare with</text>
+<text x="1046.0" y="519" font-size="15" fill="#0F172A" font-weight="600" text-anchor="middle">the limit</text>
+<rect x="956" y="536" width="180" height="50" rx="12" fill="#6D28D9" />
+<text x="1046.0" y="556" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">limit 94.6%</text>
+<text x="1046.0" y="575" font-size="12.5" fill="#fff" font-weight="600" text-anchor="middle">99.99% is above it</text>
+<text x="600" y="634" font-size="15" fill="#334155" font-weight="600" text-anchor="middle">The answer: spam, with the words that decided it. The message itself is not stored.</text>
+</svg>
