@@ -1,6 +1,6 @@
 # Using the API
 
-Start the server first, see the [README](../README.md#-start-it). An interactive page with every endpoint
+Start the server first, see the [README](../README.md#-try-it-yourself). An interactive page with every endpoint
 is at <http://localhost:8000/docs>.
 
 | Endpoint | What it does |

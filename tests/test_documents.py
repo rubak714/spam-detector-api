@@ -30,7 +30,8 @@ def test_links_in_documents_lead_somewhere():
     broken = []
     for page in [*ROOT.glob("*.md"), *ROOT.glob("docs/**/*.md"), ROOT / "data/README.md"]:
         text = page.read_text(encoding="utf-8")
-        for link in re.findall(r"\]\(([^)\s]+)\)", text):
+        for link in re.findall(r"\]\(([^)\s]+)\)|(?:href|src)=\"([^\"]+)\"", text):
+            link = "".join(link)
             if link.startswith(("http", "mailto:")):
                 continue
             path, _, jump = link.partition("#")
@@ -42,3 +43,10 @@ def test_links_in_documents_lead_somewhere():
                 if jump not in {anchor(t) for t in titles}:
                     broken.append(f"{page.name}: {link}")
     assert not broken
+
+
+def test_tables_in_the_readme_are_equally_wide():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    tables = re.findall(r"<table>.*?</table>", readme, re.DOTALL)
+    assert {sum(map(int, re.findall(r'<th width="(\d+)"', t))) for t in tables} == {840}
+    assert not re.search(r"^\|", readme, re.MULTILINE), "Markdown tables cannot have a fixed width"

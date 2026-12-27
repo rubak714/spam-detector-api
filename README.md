@@ -1,165 +1,212 @@
 # Spam Detector API
 
-**Is this text message a scam, and which words give it away?** This small API answers both questions. The
-model learned from real scams that people reported, runs on one computer, and costs 0 €.
+**Is this text message a scam, and which words give it away?** This small program answers both questions. It
+learned from real scams that people reported. It runs on one computer and costs 0 €.
 
 [![CI](https://github.com/rubak714/spam-detector-api/actions/workflows/ci.yml/badge.svg)](https://github.com/rubak714/spam-detector-api/actions/workflows/ci.yml)
-![Python 3.13](docs/badges/python.svg)
-![scikit-learn](docs/badges/scikit-learn.svg)
-![FastAPI](docs/badges/fastapi.svg)
+![Python 3.12 or newer](docs/badges/python.svg)
+![Model with scikit-learn](docs/badges/scikit-learn.svg)
+![Web with FastAPI](docs/badges/fastapi.svg)
 ![Docker Compose](docs/badges/docker.svg)
-![Messages are not stored](docs/badges/privacy.svg)
+![Messages are never stored](docs/badges/privacy.svg)
 [![License: MIT](docs/badges/license.svg)](LICENSE)
 
-![Dashboard of the running container with verdicts and test results](docs/screenshots/dashboard.png)
+![Dashboard of the running program: 78 of 220 messages flagged, and the test results as coloured bars](docs/screenshots/dashboard.png)
 
 > [!IMPORTANT]
-> **This is a learning project.** The modern normal messages are generated, because I found no open
-> collection of real ones. An AI assistant wrote the code and the documents, and I say
-> [exactly which parts](docs/AI_ASSISTANCE.md).
+> **This is a learning project.** I found no open collection of real modern bank and parcel messages, so those
+> are made by a computer. Claude, an AI assistant, wrote the code and the documents. I say
+> [exactly who did what](#-who-did-what).
 
-⏱️ **In a hurry?** Look at the [results](#-results), the [Failure Museum](docs/FOOTPRINTS.md#-the-failure-museum)
-and the experiment about [a friend's link](docs/experiments.md#is-a-friends-link-mistaken-for-a-scam).
+⏱️ **In a hurry?** Look at the [results](#-results), or let me
+[explain it to a 10-year-old](#-how-i-would-explain-it-to-a-10-year-old).
 
-| 🔎 Understand | 🛠️ Use | ✅ Check |
-|---|---|---|
-| [The problem](#-the-problem) | [Start it](#-start-it) | [Results](#-results) |
-| [How it works](#-how-it-works) | [See it](#-see-it) | [Experiments](#-experiments) |
-| [Decisions](#-decisions-and-their-price) | [Use it](#-use-it) | [Tests](#-tests) |
-| [Engineering Footprints](#-rubaiyas-engineering-footprints) | [Beat the model](#-beat-the-model) | [What went wrong](#-what-went-wrong-on-the-way) |
-| [Model card](docs/MODEL_CARD.md) | [Troubleshooting](docs/TROUBLESHOOTING.md) | [Security](#-security) and [limits](#-limits-and-next-steps) |
+<br>
 
-## 🧭 The problem
+## 🌍 The real problem, and who it helps
 
-"Your parcel could not be delivered. Pay the fee to reschedule." Many people know this kind of message. A
-filter has to solve three problems at once:
+"Your parcel could not be delivered. Pay the fee to reschedule." Many of us have seen a message like this. Some
+people pay, and their money is gone. In the USA, people reported
+[470 million dollars lost to scams that began with a text message](https://www.ftc.gov/news-events/data-visualizations/data-spotlight/2025/04/top-text-scams-2024)
+in 2024. In Germany, the Federal Network Agency counted
+[85,158 complaints about misused phone numbers](https://bundesnetzagentur.de/SharedDocs/Pressemitteilungen/EN/2026/20260209_Rufnummernmissbrauch.html)
+in 2025, about calls and messages together.
 
-- **Scams change.** A model that learned only from messages of 2011 catches 47% of the modern scams that
-  people reported.
-- **Real messages look alike.** Your bank also writes about your account, and your friends also send links.
-- **A verdict alone does not help.** A person wants to know why, and has to be able to disagree.
+### 💼 Who could use it
 
-**Goals:** catch modern scams, flag at most about 5 of 1,000 normal messages, and show the reason for every
-verdict.
+These are ideas for real use. No company uses this project today.
 
-**Not a goal:** deleting messages, other languages, or competing with the filter in a phone.
+<table>
+<tr>
+<th width="280" align="left">Who has the problem</th>
+<th width="560" align="left">How this could help</th>
+</tr>
+<tr>
+<td><b>People with a phone</b></td>
+<td>see which words are suspicious before they tap on a link</td>
+</tr>
+<tr>
+<td><b>Banks and parcel services</b></td>
+<td>sort the messages that worried customers send in, the worst ones first</td>
+</tr>
+<tr>
+<td><b>Phone companies</b></td>
+<td>check many messages quickly: 100 of them take about 14 milliseconds</td>
+</tr>
+<tr>
+<td><b>Teams with private data</b></td>
+<td>keep everything on their own computer, because no message is sent to another company</td>
+</tr>
+</table>
+
+What the numbers show: 90 of 100 reported scams are caught, and fewer than 1 of 100 normal personal messages is
+flagged by mistake. How much money that would save, I do not know, because nobody has measured it.
+
+<br>
+
+## 🧒 How I would explain it to a 10-year-old
+
+![Two letters arrive, a robot gives points to the words, one letter goes into the red box and one into the green box](docs/diagrams/letter-helper.svg)
+
+Imagine a letter comes to your home. It says: "You won a prize! Give me your key, then I will bring it to you."
+
+Would you give away your key? Of course not! It is a trick.
+
+On a phone, tricks like this come every day. So I have a little helper that reads the letter first.
+
+**How does the helper know?** \
+It gives points to every word. "Won" gets bad points. "Click" gets bad points too. "Ready" gets good points. Then
+it counts. Too many bad points? The helper says: "Look out!"
+
+**Who told it which words are bad?** \
+Nobody! It looked at many thousands of letters. On each one stood "trick" or "no trick". After a while it saw which
+words the tricks like to use. You learn animals the same way: you see many dogs, and then you know a dog.
+
+**Is the helper always right?** \
+No. If 10 tricks come, it finds 9. One gets past. So you still have to think, and you can always ask a grown-up.
+
+**Then why does it not shout "Look out!" every time?** \
+Because then you would also throw away the letter from your grandma.
+
+<br>
+
+## 👀 What it does
+
+It shows the answer, and the reason for it. Red words speak for spam, teal words speak against it.
+
+<table>
+<tr>
+<th width="420" align="left">One message, word by word</th>
+<th width="420" align="left">Many messages, the worst first</th>
+</tr>
+<tr>
+<td><img src="docs/screenshots/one-message.png" alt="A parcel scam with the suspicious words in red"></td>
+<td><img src="docs/screenshots/inbox.png" alt="Six messages sorted by suspicion, three of them marked as spam"></td>
+</tr>
+</table>
+
+### 🔗 It also looks at the address
+
+Some scams use calm words, and the word points are not enough. Then the address can still give them away.
+`royalmail-redelivery.co` is not Royal Mail. This is only a hint, and it never changes the answer.
+
+<img src="docs/screenshots/link-warning.png" width="560" alt="A message with 43 percent spam probability is let through, but a warning says that the address only resembles Royal Mail">
+
+<details>
+<summary>📱 A normal message, and the page on a phone at night</summary>
+
+<br>
+
+<table>
+<tr>
+<th width="420" align="left">A normal message</th>
+<th width="420" align="left">On a phone, dark</th>
+</tr>
+<tr>
+<td><img src="docs/screenshots/normal-message.png" alt="A message about a late train, marked as normal"></td>
+<td><img src="docs/screenshots/phone-dark.png" width="300" alt="The same page on a small dark screen"></td>
+</tr>
+</table>
+
+</details>
+
+All pictures show the running program.
+
+<br>
 
 ## 🧩 How it works
 
-![Block diagram: three collections are cleaned, a model is trained and tested, then a message passes five steps from plain letters to a verdict](docs/diagrams/how-it-works.svg)
+The upper half happens once: the program learns. The lower half happens for every message.
 
-| Step | Why |
-|---|---|
-| Merge near-copies before splitting | the test measures new messages, not memory |
-| Replace links, prices and phone numbers with one shared word each | the model learns "contains a phone number", not one number |
-| Turn bold, lookalike and invisible letters into plain ones | a disguised word is still the same word |
-| Set the limit by false alarms | a lost message from the bank is worse than one more scam |
-| Give every word a score | the scores and the starting value add up exactly to the verdict |
+![Block diagram: three collections are cleaned, a model is trained and tested, then a message passes five steps from plain letters to an answer](docs/diagrams/how-it-works.svg)
 
-The way of the data and the life of one request: [architecture](docs/ARCHITECTURE.md)
+Want to know more? [Architecture](docs/ARCHITECTURE.md) · [Model card](docs/MODEL_CARD.md)
 
-## 🚀 Start it
+### 🧠 Every choice has a price
 
-With [Docker](https://docs.docker.com/get-started/get-docker/). The first build takes a few minutes, because it
-downloads the data and trains the model.
+A choice makes one thing better and another thing worse. Both belong in the table.
 
-```bash
-git clone https://github.com/rubak714/spam-detector-api
-cd spam-detector-api
-docker compose up -d --build --wait
-```
+<table>
+<tr>
+<th width="240" align="left">What was chosen</th>
+<th width="360" align="left">Why</th>
+<th width="240" align="left">The price</th>
+</tr>
+<tr>
+<td><a href="docs/adr/0001-a-simple-model.md">A simple model</a></td>
+<td>it can show the points of every word</td>
+<td>it counts words, it does not understand sentences</td>
+</tr>
+<tr>
+<td><a href="docs/adr/0002-limit-false-alarms.md">Few false alarms</a></td>
+<td>a lost message from the bank is worse than one more scam</td>
+<td>some scams get through</td>
+</tr>
+<tr>
+<td><a href="docs/adr/0003-no-near-copies.md">No copies in the test</a></td>
+<td>a test with known questions is too easy</td>
+<td>the numbers look less impressive</td>
+</tr>
+<tr>
+<td><a href="docs/adr/0004-undisguise-first.md">Undo disguises first</a></td>
+<td>scammers hide words behind strange letters</td>
+<td>it works only for English</td>
+</tr>
+<tr>
+<td><a href="docs/adr/0005-links-in-normal-messages.md">Friends send links too</a></td>
+<td>the old messages had almost no friendly links</td>
+<td>fewer scams are caught</td>
+</tr>
+<tr>
+<td><a href="docs/adr/0006-link-check-beside-the-verdict.md">The address is only a hint</a></td>
+<td>everybody can understand the reason</td>
+<td>it notices only 1 in 10 real scam links</td>
+</tr>
+</table>
 
-Then open <http://localhost:8000>. It is reachable only from the same computer. It was tested on Linux.
-Windows and macOS should work the same way with Docker Desktop, but I have not tried that yet.
-
-<details>
-<summary>Without Docker, with Python 3.12 or newer</summary>
-
-```bash
-python -m venv .venv
-source .venv/bin/activate            # Windows: .venv\Scripts\activate
-pip install -r requirements.txt -e ".[dev]"
-python -m spam_detector.data         # downloads the newer messages, about 25 MB
-python -m spam_detector.train        # about 20 seconds
-uvicorn spam_detector.api:app
-```
-
-</details>
-
-## 👀 See it
-
-| One message, word by word | A whole inbox, most suspicious first |
-|---|---|
-| ![A parcel scam with the suspicious words in red](docs/screenshots/one-message.png) | ![Six messages sorted by suspicion, three of them marked as spam](docs/screenshots/inbox.png) |
-
-<details>
-<summary>A normal message, and the page on a phone at night</summary>
-
-| Normal | Phone, dark |
-|---|---|
-| ![A message about a late train, marked as normal](docs/screenshots/normal-message.png) | <img src="docs/screenshots/phone-dark.png" width="300" alt="The same page on a small dark screen"> |
-
-</details>
-
-All pictures show the running container.
-
-## 🔌 Use it
-
-```bash
-curl localhost:8000/predict -H 'Content-Type: application/json' \
-  -d '{"text": "WINNER! Claim your £1000 prize now, call 09061701461"}'
-```
-
-```jsonc
-{
-  "label": "spam",
-  "spam_probability": 0.99996,
-  "threshold": 0.94996,
-  "spam_words": ["09061701461", "call", "claim", "prize", "your"],
-  "baseline": -3.5535,
-  "words": [{ "text": "WINNER", "start": 0, "end": 6, "score": 0.96 } /* one for each word */]
-}
-```
-
-Up to 100 messages at once, error codes and an example in Python: [using the API](docs/API.md)
-
-The same in the terminal, without a server:
-
-```
-$ python -m spam_detector.check "Your parcel could not be delivered, pay the fee"
-SPAM  (98.6%, called spam from 95.0%)
-
- +0.75  Your                            +++
- +1.19  parcel                          +++++
- +0.84  could                           +++
- +1.13  not                             +++++
- +1.14  be                              +++++
- +0.69  delivered                       +++
- +0.94  pay                             ++++
- +0.24  the                             +
- +0.91  fee                             ++++
-```
-
-## 🎮 Beat the model
-
-Ten messages, five of them scams. You decide first, then the model answers. It needs the Python setup from
-above:
-
-```bash
-python scripts/quiz.py --round 3
-```
-
-```
-2. Your iCloud storage is full. Photos will be deleted in 48h. Get 50GB free: icloud-storage-renewal.com
-   Is it a scam? (y/n) y
-   It is a scam. The model said scam.
-```
+<br>
 
 ## 📊 Results
 
-Accuracy hides the problem: only 13% of the messages from 2011 are spam, so a model that never says "spam" is
-already 87% accurate on them. This table counts what matters instead: how much spam is caught, and how many
-normal messages are flagged by mistake.
+The test works like an exam: the program had never seen these messages before.
+
+![Bars for eight groups of messages, before and after learning from newer messages. Reported modern scams caught rise from 46.8 to 90.1 percent](docs/diagrams/results.svg)
+
+📈 **Old lessons are not enough.** With messages from 2011 only, it found fewer than half of the modern scams.
+
+🔗 **One weak spot was repaired.** Friendly messages with a link were flagged in 10.3% of the cases, now in 1.8%. The
+price: it catches fewer phishing texts from SMS gateways, 89.4% instead of 95.7%.
+
+⚠️ **The 0.0% is too good to be true.** Those bank and parcel messages come from the same generator as the ones it
+learned from. The 8.5% on the hard ones is more honest.
+
+<details>
+<summary>🔢 All numbers as a table</summary>
+
+<br>
+
+"Likely range" shows how much luck could be in a number. Few messages mean a wide range. A script writes this table
+after every training, nobody types it.
 
 <!-- results:start -->
 <table>
@@ -183,103 +230,281 @@ normal messages are flagged by mistake.
 </table>
 <!-- results:end -->
 
-The training script measures these numbers and another script writes them here, nobody types them. The
-likely range says how much luck could be in them: few messages give a wide range.
+**Why not simply "accuracy"?** Only 13% of the messages from 2011 are spam. A program that never says "spam" would be
+87% accurate, and useless.
 
-**Precision**, the share of flagged messages that really are spam, is 94.7% on the messages from 2011 (98.2%
-with the old data only) and 86.2% on the hard cases (55.9% before). So the newer messages help a lot with
-modern texts and cost a little on old ones.
+**Precision** answers another question: how many of the flagged messages really are spam? On the messages from 2011
+it is 94.7%, on the hard cases 86.2%.
 
-The two numbers I trust least and most: the **zero** comes from notices made by the same generator as the
-training, so it is too good. The **phishing from gateways** comes from another research group and was never
-used for training.
+</details>
 
-## 🔬 Experiments
+### 🔬 Small experiments
 
-| Question | Answer |
-|---|---|
-| 🎭 Can a scammer disguise the words? | not with special letters any more, but [friendly words still help](docs/experiments.md#can-a-scammer-disguise-the-words) |
-| 🔗 Is a friend's link mistaken for a scam? | it was, [13.2% before and 1.5% now](docs/experiments.md#is-a-friends-link-mistaken-for-a-scam) |
-| ⚖️ What do fewer false alarms cost? | [caught scams](docs/experiments.md#what-do-fewer-false-alarms-cost), see the chart |
-| 🧩 Which scams get through? | ["Hi, is this Anna?"](docs/experiments.md#which-scams-get-through) |
-| 🎯 When it says 90%, is it 90%? | [yes, within five points](docs/experiments.md#when-it-says-90-is-it-90) |
-| 📈 How much newer data is needed? | [about 3,000 messages](docs/experiments.md#how-much-newer-data-is-needed) |
+Each question got its own experiment, and anybody can repeat it.
 
-![Fewer false alarms cost caught spam](docs/diagrams/false-alarm-price.svg)
+<table>
+<tr>
+<th width="400" align="left">Question</th>
+<th width="440" align="left">Short answer</th>
+</tr>
+<tr>
+<td>🎭 <a href="docs/experiments.md#can-a-scammer-disguise-the-words">Can a scammer hide the words?</a></td>
+<td>not with strange letters any more, but one friendly sentence still helps</td>
+</tr>
+<tr>
+<td>🔗 <a href="docs/experiments.md#is-a-friends-link-mistaken-for-a-scam">Is a friend's link a problem?</a></td>
+<td>it was, and now it is rare</td>
+</tr>
+<tr>
+<td>👀 <a href="docs/experiments.md#can-the-address-give-a-scam-away">Can the address give a scam away?</a></td>
+<td>sometimes: 1 in 10 real phishing texts</td>
+</tr>
+<tr>
+<td>⚖️ <a href="docs/experiments.md#what-do-fewer-false-alarms-cost">What do fewer false alarms cost?</a></td>
+<td>more scams get through</td>
+</tr>
+<tr>
+<td>🧩 <a href="docs/experiments.md#which-scams-get-through">Which scam is the hardest?</a></td>
+<td>"Hi, is this Anna?", because a real wrong number sounds the same</td>
+</tr>
+<tr>
+<td>📈 <a href="docs/experiments.md#how-much-newer-data-is-needed">How many newer messages are needed?</a></td>
+<td>about 3,000, more changes little</td>
+</tr>
+</table>
 
-## 🧪 Tests
+<br>
 
-| Level | What it checks | Command |
-|---|---|---|
-| Unit | words, scores, broken input, near-copies, links and numbers in the documents | `pytest` |
-| Model | caught spam and false alarms stay above and below fixed floors | `python scripts/check_quality.py` |
-| Container | verdicts, limits, rights and logs, seen from outside | `python scripts/check_container.py` |
+## 🧰 Tools I used, and why each one
 
-GitHub runs all of them on every push to `main`, trains the model again and compares it with the table above.
-What passed, and what could not be tested: [test results](docs/TEST_RESULTS.md)
+Every tool has one clear job here.
 
-## 👣 Rubaiya's Engineering Footprints
+<table>
+<tr>
+<th width="240" align="left">Tool</th>
+<th width="360" align="left">Its job in this project</th>
+<th width="240" align="left">Why this one</th>
+</tr>
+<tr>
+<td><b>Python</b></td>
+<td>the language of everything here</td>
+<td>most machine learning tools speak it</td>
+</tr>
+<tr>
+<td><b>scikit-learn</b></td>
+<td>learns which words belong to spam</td>
+<td>small, free, needs no graphics card</td>
+</tr>
+<tr>
+<td><b>FastAPI</b></td>
+<td>takes a message and sends back the answer</td>
+<td>checks the input and writes its own help page</td>
+</tr>
+<tr>
+<td><b>Docker</b></td>
+<td>packs the program with all its parts</td>
+<td>it runs the same way on every computer</td>
+</tr>
+<tr>
+<td><b>pytest</b> and <b>Ruff</b></td>
+<td>run the automatic tests and look for untidy code</td>
+<td>a mistake shows up before anybody uses it</td>
+</tr>
+<tr>
+<td><b>GitHub Actions</b></td>
+<td>trains and tests again after every change</td>
+<td>the numbers in this README cannot get old unnoticed</td>
+</tr>
+<tr>
+<td><b>pip-audit</b></td>
+<td>looks for known security holes in the parts</td>
+<td>one command, no account</td>
+</tr>
+</table>
 
-The path to this project, with its wrong turns. The [whole page](docs/FOOTPRINTS.md) takes five minutes.
+<br>
 
-| | |
-|---|---|
-| 🌱 **Curiosity Before Code** | Five questions, five experiments, and some tempting wrong answers |
-| 🏺 **The Failure Museum** | Seven real defects behind good-looking numbers, from the dangerous recipe to the honest liar |
-| 🎭 **Thinking Like a Scammer** | Which tricks were repaired, and which one still works |
-| 💬 **What My Requests Changed** | Four requests that changed the direction |
-| 🏢 **If This Guarded a Real Inbox** | Six steps before this could be trusted, in order |
+## 🚀 Try it yourself
 
-## 🧠 Decisions and their price
+You need [Docker](https://docs.docker.com/get-started/get-docker/). The first start takes a few minutes, because the
+program downloads the messages and learns from them.
 
-| Decision | Why | The price |
-|---|---|---|
-| [A simple model](docs/adr/0001-a-simple-model.md) | it can explain every verdict exactly | it counts words, it does not understand sentences |
-| [Limit the false alarms](docs/adr/0002-limit-false-alarms.md) | normal messages must not get lost | some scams get through |
-| [No near-copies in the test](docs/adr/0003-no-near-copies.md) | copies make a model look better than it is | less impressive numbers |
-| [Undo disguises first](docs/adr/0004-undisguise-first.md) | the model should read what a person reads | other alphabets become a mixture |
-| [Friends send links too](docs/adr/0005-links-in-normal-messages.md) | the old data has almost no friendly links | fewer scams are caught |
+```bash
+git clone https://github.com/rubak714/spam-detector-api
+cd spam-detector-api
+docker compose up -d --build --wait
+```
 
-## 🐞 What went wrong on the way
+Now open <http://localhost:8000>. Only your own computer can reach it. This was tested on Linux. Windows and macOS
+should work the same way with Docker Desktop, but I have not tried that yet.
 
-These are real defects that were found and fixed in this project:
+Something does not work? The [troubleshooting page](docs/TROUBLESHOOTING.md) goes through it step by step.
 
-| Defect | How it was found | What changed |
-|---|---|---|
-| One in ten friendly messages with a link was flagged | typing in what a friend would write | some training messages now contain a link |
-| Word scores did not add up to the verdict | a test that did the sum | training and explaining cut words the same way |
-| A plain login code was called spam | trying modern messages | genuine codes were removed from the scam reports |
-| Cyrillic, bold and invisible letters hid a scam | disguising 1,000 scams on purpose | the message is turned into plain letters first |
-| Half an emoji stopped a request with an error 500 | sending nonsense on purpose | broken text is refused with an explanation |
-| The table compared with outdated numbers, 75% instead of 47% | a screenshot that disagreed | GitHub compares the table with a fresh training |
+<details>
+<summary>🐍 Without Docker</summary>
 
-## 🔒 Security
+<br>
 
-Messages are never stored, not in a file, a log or an error answer. The container is reachable only from this
-computer, has a read-only file system and does not run as root. There is no login, so please do not open it to
-the internet. More: [security notes](SECURITY.md)
+You need Python 3.12 or newer.
 
-## 🚧 Limits and next steps
+```bash
+python -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
+pip install -r requirements.txt -e ".[dev]"
+python -m spam_detector.data         # downloads the newer messages, about 25 MB
+python -m spam_detector.train        # learns, about 20 seconds
+uvicorn spam_detector.api:app
+```
 
-The most important limits: no real modern normal messages, English only, and links are not checked. One
-friendly sentence can still hide a scam. The [full list](docs/LIMITATIONS.md) has real examples and says what
-real use would need. The next idea is to compare a link with the company the message claims to come from.
+</details>
 
-## 🙋 Who made this
+<details>
+<summary>🔌 Ask it from another program</summary>
+
+<br>
+
+```bash
+curl localhost:8000/predict -H 'Content-Type: application/json' \
+  -d '{"text": "WINNER! Claim your £1000 prize now, call 09061701461"}'
+```
+
+```jsonc
+{
+  "label": "spam",
+  "spam_probability": 0.99996,
+  "threshold": 0.94996,            // spam from here on
+  "spam_words": ["09061701461", "call", "claim", "prize", "your"],
+  "baseline": -3.5535,             // the points before the first word
+  "words": [{ "text": "WINNER", "start": 0, "end": 6, "score": 0.96 } /* one for each word */],
+  "link_warnings": []
+}
+```
+
+Many messages at once, errors and an example in Python: [using the API](docs/API.md)
+
+</details>
+
+### 🎮 Beat the program
+
+Ten messages, five of them scams. You decide first, then the program answers. It needs the setup without Docker.
+
+```bash
+python scripts/quiz.py --round 3
+```
+
+```
+2. Your iCloud storage is full. Photos will be deleted in 48h. Get 50GB free: icloud-storage-renewal.com
+   Is it a scam? (y/n) y
+   It is a scam. The model said scam.
+```
+
+<br>
+
+## 🌱 What I learned, and my proof
+
+### 🐞 What went wrong on the way
+
+The mistakes taught more than the good numbers. Each of these really happened here.
+
+<table>
+<tr>
+<th width="240" align="left">What went wrong</th>
+<th width="360" align="left">How it was found</th>
+<th width="240" align="left">What changed</th>
+</tr>
+<tr>
+<td>A friend's recipe link was called spam</td>
+<td>typing in what a friend would write</td>
+<td>some normal messages in the training now have a link</td>
+</tr>
+<tr>
+<td>A plain login code was called spam</td>
+<td>trying modern messages</td>
+<td>real codes were taken out of the scam reports</td>
+</tr>
+<tr>
+<td>The points of the words did not add up</td>
+<td>a test that did the sum</td>
+<td>learning and explaining now cut words the same way</td>
+</tr>
+<tr>
+<td>Strange letters hid a scam</td>
+<td>disguising 1,000 scams on purpose</td>
+<td>the program turns them into plain letters first</td>
+</tr>
+<tr>
+<td>Half an emoji stopped the program</td>
+<td>sending nonsense on purpose</td>
+<td>broken text gets a clear answer</td>
+</tr>
+<tr>
+<td>This README showed an old number, 75% instead of 47%</td>
+<td>a picture that disagreed</td>
+<td>GitHub compares the numbers after every change</td>
+</tr>
+</table>
+
+The whole way with its wrong turns: [Rubaiya's Engineering Footprints](docs/FOOTPRINTS.md)
+
+### ✍️ My proof
+
+What I have run, changed and understood myself goes into my [learning journal](docs/LEARNING_JOURNAL.md). Only I write
+there, with a date. It has eight exercises and **no entry yet**.
+
+<br>
+
+## 🚧 What is left
+
+- **Real modern messages.** Without them, nobody knows how many false alarms there would be in real life.
+- **More than counting words.** One friendly sentence can still hide a scam.
+- **More languages.** It learned only English.
+- **A login.** Anybody who can reach the program can use it. Please do not open it to the internet.
+
+More in [known limits](docs/LIMITATIONS.md), [security](SECURITY.md) and
+[what was tested and what was not](docs/TEST_RESULTS.md).
+
+<br>
+
+## 🙋 Who did what
 
 I am Rubaiya. I have a Master's degree in IT, I am based in Germany, and I am passionate about machine learning and
-IT infrastructure. I chose this project, its rules and its direction. Claude, an AI assistant, designed and
-wrote the code, the tests and the first version of the documents. What I have personally run and reviewed is
-recorded in my [learning journal](docs/LEARNING_JOURNAL.md) and in [AI assistance](docs/AI_ASSISTANCE.md).
+IT infrastructure.
+
+<table>
+<tr>
+<th width="420" align="left">Rubaiya</th>
+<th width="420" align="left">Claude, an AI assistant by Anthropic</th>
+</tr>
+<tr>
+<td>chose the project, its rules and its direction</td>
+<td>found the data, and designed and wrote the code</td>
+</tr>
+<tr>
+<td>asked for real problems, simple words and honest credit</td>
+<td>ran the tests and experiments, drew the pictures</td>
+</tr>
+<tr>
+<td>owns this repository and answers for it</td>
+<td>wrote the first version of all texts, in my voice</td>
+</tr>
+<tr>
+<td>still open: my own runs and my review</td>
+<td>cannot fill in my proof</td>
+</tr>
+</table>
+
+Part by part, with what I have reviewed so far: [AI assistance](docs/AI_ASSISTANCE.md)
 
 <details>
 <summary>📁 Folders in this repository</summary>
 
+<br>
+
 ```
-src/spam_detector/  data, words, training, API and pages
+src/spam_detector/  data, words, training, link check, API and pages
 data/               the messages from 2011, and where the others come from
 experiments/        questions that were tested
-scripts/            results table, quality floor, container check, game
+scripts/            results, badges, quality floor, container check, game
 reports/            the numbers of the last training
 tests/              automatic tests
 docs/               architecture, decisions, experiments, limits, pictures
@@ -288,13 +513,14 @@ docs/               architecture, decisions, experiments, limits, pictures
 </details>
 
 <details>
-<summary>📖 Data and sources</summary>
+<summary>📖 Where the messages come from</summary>
+
+<br>
 
 - [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection), 2011, CC BY 4.0
 - [Smishing-Dataset-IMC25](https://github.com/reportsmishing/Smishing-Dataset-IMC25), CC BY 4.0
 - [OpenTextShield](https://github.com/TelecomsXChangeAPi/OpenTextShield), MIT
 - [NCSU SMS phishing](https://github.com/wspr-ncsu/sms-phishing), MIT
-- [scikit-learn](https://scikit-learn.org/) and [FastAPI](https://fastapi.tiangolo.com/)
 
 Thank you to the people who shared them. Citations and changes: [data/README.md](data/README.md)
 

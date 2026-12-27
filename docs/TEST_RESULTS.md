@@ -5,7 +5,7 @@ push to `main`.
 
 ## Automatic tests
 
-`pytest`: 196 passed, 0 failed. GitHub runs them on Linux and on Windows. They need no download, because they
+`pytest`: 197 passed, 0 failed. GitHub runs them on Linux and on Windows. They need no download, because they
 train on a small invented collection.
 
 | ID | What is checked | Expected | Status |
