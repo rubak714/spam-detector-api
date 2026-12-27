@@ -4,13 +4,13 @@
 model learned from real scams that people reported, runs on one computer, and costs 0 €.
 
 [![CI](https://github.com/rubak714/spam-detector-api/actions/workflows/ci.yml/badge.svg)](https://github.com/rubak714/spam-detector-api/actions/workflows/ci.yml)
-![Python 3.13](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-1.10-D97706?logo=scikitlearn&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-API-0F766E?logo=fastapi&logoColor=white)
-![Docker Compose](https://img.shields.io/badge/docker-compose-2496ED?logo=docker&logoColor=white)
-![180 tests pass](https://img.shields.io/badge/tests-180%20passing-15803D)
-![Messages are not stored](https://img.shields.io/badge/messages-not%20stored-BE185D)
-[![License: MIT](https://img.shields.io/badge/license-MIT-6D28D9)](LICENSE)
+![Python 3.13](docs/assets/badges/python.svg)
+![scikit-learn](docs/assets/badges/scikit-learn.svg)
+![FastAPI](docs/assets/badges/fastapi.svg)
+![Docker Compose](docs/assets/badges/docker.svg)
+![196 tests pass](docs/assets/badges/tests.svg)
+![Messages are not stored](docs/assets/badges/privacy.svg)
+[![License: MIT](docs/assets/badges/license.svg)](LICENSE)
 
 ![Dashboard of the running container with verdicts and test results](docs/screenshots/dashboard.png)
 
