@@ -83,7 +83,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(
     title="Spam Detector API",
-    version="1.1.0",
+    version="1.2.0",
     description="Says whether a text message is spam, and which words made it think so.",
     lifespan=lifespan,
 )

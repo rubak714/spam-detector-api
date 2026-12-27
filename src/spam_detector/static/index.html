@@ -19,6 +19,7 @@
       <button type="submit">Check message</button>
       <button type="button" data-example="Your parcel could not be delivered. Pay the fee to reschedule: http://post-redelivery.info/a1">Spam example</button>
       <button type="button" data-example="Running late, the train is stuck again. Can you order for me? I'll call when I'm close">Normal example</button>
+      <button type="button" data-example="Royal Mail: We attempted delivery today. Reschedule and pay the £1.10 handling fee: royalmail-redelivery.co">Tricky example</button>
     </div>
   </form>
   <section id="result" aria-live="polite" hidden>
@@ -26,6 +27,7 @@
     <p id="detail" class="soft"></p>
     <div id="meter" aria-hidden="true"><span id="fill"></span><span id="limit"></span></div>
     <p id="message"></p>
+    <ul id="links" class="warnings"></ul>
     <p id="key" class="soft"><mark style="background:rgba(var(--spam),.4)">Red</mark> words push towards spam, <mark style="background:rgba(var(--ham),.4)">teal</mark> words push away. Hover for the score.</p>
   </section>
 </main>
@@ -38,6 +40,7 @@ function show(verdict, kind, detail) {
   $("verdict").className = kind;
   $("detail").textContent = detail;
   $("message").replaceChildren();
+  $("links").replaceChildren();
   $("key").hidden = $("meter").hidden = kind === "";
   $("result").hidden = false;
 }
@@ -74,6 +77,11 @@ $("form").addEventListener("submit", async (event) => {
     $("limit").style.left = percent(p.threshold);
     // The API counts Unicode characters, JavaScript counts UTF-16 units: split by character.
     highlight(Array.from(p.text), p.words);
+    for (const link of p.link_warnings) {
+      const item = document.createElement("li");
+      item.textContent = `👀 Look twice: ${link.address}, ${link.reason}.`;
+      $("links").append(item);
+    }
   } catch {
     show("The check failed. Is the server still running?", "", "");
   }
