@@ -45,8 +45,10 @@ def test_links_in_documents_lead_somewhere():
     assert not broken
 
 
-def test_tables_in_the_readme_are_equally_wide():
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    tables = re.findall(r"<table>.*?</table>", readme, re.DOTALL)
-    assert {sum(map(int, re.findall(r'<th width="(\d+)"', t))) for t in tables} == {840}
-    assert not re.search(r"^\|", readme, re.MULTILINE), "Markdown tables cannot have a fixed width"
+def test_all_tables_are_equally_wide():
+    for page in [ROOT / "README.md", ROOT / "data/README.md", *ROOT.glob("docs/**/*.md")]:
+        text = page.read_text(encoding="utf-8")
+        for table in re.findall(r"<table>.*?</table>", text, re.DOTALL):
+            assert sum(map(int, re.findall(r'<th width="(\d+)"', table))) == 840, page.name
+        # GitHub makes a Markdown table only as wide as its words.
+        assert not re.search(r"^\|", text, re.MULTILINE), page.name

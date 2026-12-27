@@ -8,36 +8,51 @@ price of the repairs. Every claim links to an experiment, a test or a decision.
 > wrote this page from the records of the project. My own runs belong in the
 > [learning journal](LEARNING_JOURNAL.md).
 
-| | |
-|---|---|
-| 🌱 [Curiosity Before Code](#-curiosity-before-code) | 🏺 [The Failure Museum](#-the-failure-museum) |
-| 🔍 [My Inner Detective](#-my-inner-detective) | 🎭 [Thinking Like a Scammer](#-thinking-like-a-scammer) |
-| 💬 [What My Requests Changed](#-what-my-requests-changed) | 🏢 [If This Guarded a Real Inbox](#-if-this-guarded-a-real-inbox) |
-| 🎒 [Things I Wish I Knew Before Starting](#-things-i-wish-i-knew-before-starting) | |
+<table>
+<tr>
+<th width="280" align="left"></th>
+<th width="560" align="left"></th>
+</tr>
+<tr><td>🌱 <a href="#-curiosity-before-code">Curiosity Before Code</a></td><td>🏺 <a href="#-the-failure-museum">The Failure Museum</a></td></tr>
+<tr><td>🔍 <a href="#-my-inner-detective">My Inner Detective</a></td><td>🎭 <a href="#-thinking-like-a-scammer">Thinking Like a Scammer</a></td></tr>
+<tr><td>💬 <a href="#-what-my-requests-changed">What My Requests Changed</a></td><td>🏢 <a href="#-if-this-guarded-a-real-inbox">If This Guarded a Real Inbox</a></td></tr>
+<tr><td>🎒 <a href="#-things-i-wish-i-knew-before-starting">Things I Wish I Knew Before Starting</a></td><td></td></tr>
+</table>
 
 ## 🌱 Curiosity Before Code
 
-| Question | Tempting answer | What the experiment said |
-|---|---|---|
-| Is a model from 2011 good enough? | spam is spam | [no, it catches 47% of the reported modern scams](../README.md#-results) |
-| Does more data always help? | of course | [after about 3,000 newer messages almost nothing changes](experiments.md#how-much-newer-data-is-needed) |
-| Does the model only look for links? | probably | [no, without links it still catches 89% instead of 91%](experiments.md#does-the-model-read-or-only-look-for-links) |
-| When it says 90%, is it 90%? | it is only a number | [yes, within five points](experiments.md#when-it-says-90-is-it-90) |
-| Which scam is the hardest? | the clever bank scam | [the wrong number: "Hi, is this Anna?"](experiments.md#which-scams-get-through) |
+<table>
+<tr>
+<th width="240" align="left">Question</th>
+<th width="360" align="left">Tempting answer</th>
+<th width="240" align="left">What the experiment said</th>
+</tr>
+<tr><td>Is a model from 2011 good enough?</td><td>spam is spam</td><td><a href="../README.md#-results">no, it catches 47% of the reported modern scams</a></td></tr>
+<tr><td>Does more data always help?</td><td>of course</td><td><a href="experiments.md#how-much-newer-data-is-needed">after about 3,000 newer messages almost nothing changes</a></td></tr>
+<tr><td>Does the model only look for links?</td><td>probably</td><td><a href="experiments.md#does-the-model-read-or-only-look-for-links">no, without links it still catches 89% instead of 91%</a></td></tr>
+<tr><td>When it says 90%, is it 90%?</td><td>it is only a number</td><td><a href="experiments.md#when-it-says-90-is-it-90">yes, within five points</a></td></tr>
+<tr><td>Which scam is the hardest?</td><td>the clever bank scam</td><td><a href="experiments.md#which-scams-get-through">the wrong number: "Hi, is this Anna?"</a></td></tr>
+</table>
 
 ## 🏺 The Failure Museum
 
 Real defects of this project. Nothing here was staged.
 
-| Exhibit | What it looked like | What it really was | Found by |
-|---|---|---|---|
-| 🍲 **The dangerous recipe** | 0.7% false alarms, a fine number | add a link to the same messages and 10.3% are flagged. The old data has almost no links between friends | typing in what a friend would write |
-| 🧮 **The wrong receipt** | nice scores for every word | they did not add up to the verdict, because training and explaining cut words differently | a test that did the sum |
-| 🕰️ **The time traveller** | good results on the old test | a login code was flagged and a parcel scam got through. The test was as old as the training data | trying messages of today |
-| 🔑 **The honest liar** | "Your verification code is 482913" is spam | people had reported genuine codes as scams, and the model believed them | reading the training data |
-| 🪶 **The nervous limit** | perfectly separated training data | the limit fell to 0.6%, so a message that was 99% normal could be called spam | a very small collection in an experiment |
-| ✂️ **Half a character** | a server with green tests | half an emoji crashed the answer | sending nonsense on purpose |
-| 📰 **Yesterday's numbers** | a tidy results table | one repair had changed the older model too, and the table still showed its old score, 75% instead of 47% | a dashboard screenshot that disagreed with the README |
+<table>
+<tr>
+<th width="240" align="left">Exhibit</th>
+<th width="220" align="left">What it looked like</th>
+<th width="190" align="left">What it really was</th>
+<th width="190" align="left">Found by</th>
+</tr>
+<tr><td>🍲 <b>The dangerous recipe</b></td><td>0.7% false alarms, a fine number</td><td>add a link to the same messages and 10.3% are flagged. The old data has almost no links between friends</td><td>typing in what a friend would write</td></tr>
+<tr><td>🧮 <b>The wrong receipt</b></td><td>nice scores for every word</td><td>they did not add up to the verdict, because training and explaining cut words differently</td><td>a test that did the sum</td></tr>
+<tr><td>🕰️ <b>The time traveller</b></td><td>good results on the old test</td><td>a login code was flagged and a parcel scam got through. The test was as old as the training data</td><td>trying messages of today</td></tr>
+<tr><td>🔑 <b>The honest liar</b></td><td>"Your verification code is 482913" is spam</td><td>people had reported genuine codes as scams, and the model believed them</td><td>reading the training data</td></tr>
+<tr><td>🪶 <b>The nervous limit</b></td><td>perfectly separated training data</td><td>the limit fell to 0.6%, so a message that was 99% normal could be called spam</td><td>a very small collection in an experiment</td></tr>
+<tr><td>✂️ <b>Half a character</b></td><td>a server with green tests</td><td>half an emoji crashed the answer</td><td>sending nonsense on purpose</td></tr>
+<tr><td>📰 <b>Yesterday's numbers</b></td><td>a tidy results table</td><td>one repair had changed the older model too, and the table still showed its old score, 75% instead of 47%</td><td>a dashboard screenshot that disagreed with the README</td></tr>
+</table>
 
 They have one thing in common: before each discovery, **the numbers looked good**. The last one now has a guard.
 GitHub trains the model on every push and compares the result with the README.
@@ -76,10 +91,15 @@ The same round gives two people the same messages, so they can compare.
 A filter is only as good as the person who tries to get around it. So 1,000 caught scams were disguised in six
 ways, see [the experiment](experiments.md#can-a-scammer-disguise-the-words).
 
-| Trick | Before | Now |
-|---|---|---|
-| lookalike letters, bold letters, invisible characters | up to 31% slipped through | none |
-| one friendly sentence at the end | 43% slip through | 43% slip through |
+<table>
+<tr>
+<th width="240" align="left">Trick</th>
+<th width="360" align="left">Before</th>
+<th width="240" align="left">Now</th>
+</tr>
+<tr><td>lookalike letters, bold letters, invisible characters</td><td>up to 31% slipped through</td><td>none</td></tr>
+<tr><td>one friendly sentence at the end</td><td>43% slip through</td><td>43% slip through</td></tr>
+</table>
 
 The first row was a bug that could be repaired. The second row is how this kind of model works, and I would
 rather show it than hide it.
@@ -88,12 +108,16 @@ rather show it than hide it.
 
 I did not write the code, but some of my requests changed the direction:
 
-| I asked | What happened |
-|---|---|
-| to follow the [Karpathy guidelines](../CLAUDE.md) | word pairs had not helped on the old data, so they were removed. They came back later, when newer data showed that they do help |
-| for honest contribution sections | every part now says who made it and who checked it |
-| to keep working after the first version was finished | the model met modern messages for the first time, and failed. That led to the newer data |
-| for this project to follow the pattern of my measurement lab | while the screenshots were made, the outdated numbers and the problem with links were found |
+<table>
+<tr>
+<th width="280" align="left">I asked</th>
+<th width="560" align="left">What happened</th>
+</tr>
+<tr><td>to follow the <a href="../CLAUDE.md">Karpathy guidelines</a></td><td>word pairs had not helped on the old data, so they were removed. They came back later, when newer data showed that they do help</td></tr>
+<tr><td>for honest contribution sections</td><td>every part now says who made it and who checked it</td></tr>
+<tr><td>to keep working after the first version was finished</td><td>the model met modern messages for the first time, and failed. That led to the newer data</td></tr>
+<tr><td>for this project to follow the pattern of my measurement lab</td><td>while the screenshots were made, the outdated numbers and the problem with links were found</td></tr>
+</table>
 
 ## 🏢 If This Guarded a Real Inbox
 

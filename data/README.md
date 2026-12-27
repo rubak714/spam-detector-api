@@ -3,12 +3,17 @@
 Only the first collection is stored in this repository. The others are downloaded to `data/modern/`
 by `python -m spam_detector.data`, from a fixed version and checked against a fixed checksum.
 
-| Collection | Used for | Licence |
-| --- | --- | --- |
-| [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection): 5,574 real messages, published in 2011 | Training and test | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| [Smishing-Dataset-IMC25](https://github.com/reportsmishing/Smishing-Dataset-IMC25): real scam messages reported online, 2017 to 2024 | Training and test | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| [OpenTextShield](https://github.com/TelecomsXChangeAPi/OpenTextShield): generated legitimate notices, and invented hard cases | Notices: training and test. Hard cases: test only | MIT |
-| [NCSU SMS phishing](https://github.com/wspr-ncsu/sms-phishing): real phishing texts seen on public SMS gateways | Test only | MIT |
+<table>
+<tr>
+<th width="240" align="left">Collection</th>
+<th width="360" align="left">Used for</th>
+<th width="240" align="left">Licence</th>
+</tr>
+<tr><td><a href="https://archive.ics.uci.edu/dataset/228/sms+spam+collection">SMS Spam Collection</a>: 5,574 real messages, published in 2011</td><td>Training and test</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td></tr>
+<tr><td><a href="https://github.com/reportsmishing/Smishing-Dataset-IMC25">Smishing-Dataset-IMC25</a>: real scam messages reported online, 2017 to 2024</td><td>Training and test</td><td><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></td></tr>
+<tr><td><a href="https://github.com/TelecomsXChangeAPi/OpenTextShield">OpenTextShield</a>: generated legitimate notices, and invented hard cases</td><td>Notices: training and test. Hard cases: test only</td><td>MIT</td></tr>
+<tr><td><a href="https://github.com/wspr-ncsu/sms-phishing">NCSU SMS phishing</a>: real phishing texts seen on public SMS gateways</td><td>Test only</td><td>MIT</td></tr>
+</table>
 
 What is changed when the data is loaded:
 

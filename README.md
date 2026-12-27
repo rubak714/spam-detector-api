@@ -11,7 +11,7 @@ learned from real scams that people reported. It runs on one computer and costs 
 ![Messages are never stored](docs/badges/privacy.svg)
 [![License: MIT](docs/badges/license.svg)](LICENSE)
 
-![Dashboard of the running program: 78 of 220 messages flagged, and the test results as coloured bars](docs/screenshots/dashboard.png)
+![Dashboard of the running program: 78 of 221 messages flagged, and the test results as coloured bars](docs/screenshots/dashboard.png)
 
 > [!IMPORTANT]
 > **This is a learning project.** I found no open collection of real modern bank and parcel messages, so those

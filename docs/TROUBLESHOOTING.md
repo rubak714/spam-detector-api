@@ -17,30 +17,44 @@ flowchart TD
 
 ## Building and training
 
-| What I see | What it means | What to do |
-|---|---|---|
-| `HTTP Error 503` during the download | GitHub's file server is busy. The program already tried four times | wait a minute, start again |
-| `... is not the expected file` | the downloaded file differs from the one this project was tested with | do not train with it, open an issue |
-| `No such file ... data/modern/scam_reports.csv` | the newer messages are missing | `python -m spam_detector.data` |
+<table>
+<tr>
+<th width="240" align="left">What I see</th>
+<th width="360" align="left">What it means</th>
+<th width="240" align="left">What to do</th>
+</tr>
+<tr><td><code>HTTP Error 503</code> during the download</td><td>GitHub's file server is busy. The program already tried four times</td><td>wait a minute, start again</td></tr>
+<tr><td><code>... is not the expected file</code></td><td>the downloaded file differs from the one this project was tested with</td><td>do not train with it, open an issue</td></tr>
+<tr><td><code>No such file ... data/modern/scam_reports.csv</code></td><td>the newer messages are missing</td><td><code>python -m spam_detector.data</code></td></tr>
+</table>
 
 ## Starting
 
-| What I see | What it means | What to do |
-|---|---|---|
-| `spam_detector.joblib is missing` | there is no trained model yet | `python -m spam_detector.train` |
-| `was trained with scikit-learn ...` | the model was made with another version of the library | train again |
-| `address already in use`, or `port is already allocated` | another program uses port 8000 | stop it, or start with `--port 8001` |
-| `No module named 'spam_detector'` | the virtual environment is not active, or the project is not installed in it | activate it, then `pip install -r requirements.txt -e ".[dev]"` |
+<table>
+<tr>
+<th width="240" align="left">What I see</th>
+<th width="360" align="left">What it means</th>
+<th width="240" align="left">What to do</th>
+</tr>
+<tr><td><code>spam_detector.joblib is missing</code></td><td>there is no trained model yet</td><td><code>python -m spam_detector.train</code></td></tr>
+<tr><td><code>was trained with scikit-learn ...</code></td><td>the model was made with another version of the library</td><td>train again</td></tr>
+<tr><td><code>address already in use</code>, or <code>port is already allocated</code></td><td>another program uses port 8000</td><td>stop it, or start with <code>--port 8001</code></td></tr>
+<tr><td><code>No module named 'spam_detector'</code></td><td>the virtual environment is not active, or the project is not installed in it</td><td>activate it, then <code>pip install -r requirements.txt -e ".[dev]"</code></td></tr>
+</table>
 
 With Docker, `docker compose ps` shows whether the container is healthy, and `docker compose logs --tail 30`
 shows its last words. Messages never appear there.
 
 ## Requests
 
-| Code | Meaning |
-|---|---|
-| 413 | the request is larger than 3 MB |
-| 422 | empty, too long, too many, or broken text. `detail` says which |
+<table>
+<tr>
+<th width="280" align="left">Code</th>
+<th width="560" align="left">Meaning</th>
+</tr>
+<tr><td>413</td><td>the request is larger than 3 MB</td></tr>
+<tr><td>422</td><td>empty, too long, too many, or broken text. <code>detail</code> says which</td></tr>
+</table>
 
 More in [Using the API](API.md#when-something-is-wrong).
 

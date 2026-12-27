@@ -7,16 +7,20 @@ The project has two halves. **Learning** happens once, while the container image
 
 ## The parts
 
-| Part | Job |
-|---|---|
-| [`data.py`](../src/spam_detector/data.py) | downloads the collections, checks them, removes near-copies, splits them |
-| [`text.py`](../src/spam_detector/text.py) | turns a message into words and remembers where each one stands |
-| [`train.py`](../src/spam_detector/train.py) | trains, chooses the limit, tests, writes `reports/metrics.json` |
-| [`model.py`](../src/spam_detector/model.py) | saves and loads the model, explains a verdict word by word |
-| [`api.py`](../src/spam_detector/api.py) | answers requests and shows the three pages |
-| [`links.py`](../src/spam_detector/links.py) | warns about hidden or imitated addresses, beside the verdict |
-| [`stats.py`](../src/spam_detector/stats.py) | counts verdicts for the dashboard, in memory, without the messages |
-| [`check.py`](../src/spam_detector/check.py) | does the same as the API for one message in the terminal |
+<table>
+<tr>
+<th width="280" align="left">Part</th>
+<th width="560" align="left">Job</th>
+</tr>
+<tr><td><a href="../src/spam_detector/data.py"><code>data.py</code></a></td><td>downloads the collections, checks them, removes near-copies, splits them</td></tr>
+<tr><td><a href="../src/spam_detector/text.py"><code>text.py</code></a></td><td>turns a message into words and remembers where each one stands</td></tr>
+<tr><td><a href="../src/spam_detector/train.py"><code>train.py</code></a></td><td>trains, chooses the limit, tests, writes <code>reports/metrics.json</code></td></tr>
+<tr><td><a href="../src/spam_detector/model.py"><code>model.py</code></a></td><td>saves and loads the model, explains a verdict word by word</td></tr>
+<tr><td><a href="../src/spam_detector/api.py"><code>api.py</code></a></td><td>answers requests and shows the three pages</td></tr>
+<tr><td><a href="../src/spam_detector/links.py"><code>links.py</code></a></td><td>warns about hidden or imitated addresses, beside the verdict</td></tr>
+<tr><td><a href="../src/spam_detector/stats.py"><code>stats.py</code></a></td><td>counts verdicts for the dashboard, in memory, without the messages</td></tr>
+<tr><td><a href="../src/spam_detector/check.py"><code>check.py</code></a></td><td>does the same as the API for one message in the terminal</td></tr>
+</table>
 
 Training and answering share `text.py`. If they cut words differently, the explanations would be wrong,
 and that [really happened once](FOOTPRINTS.md#-the-failure-museum).
