@@ -12,7 +12,7 @@ what is not, and what I still have to check:
 | An open record of who did what | asked for it | wrote it | | yes, own request |
 | Continuing after the first version was finished | asked for it | decided what to improve | | yes, own request |
 | The design of this page and the README | chose the pattern from my [measurement lab](https://github.com/rubak714/measurement-monitoring-lab) | applied it here | | not yet |
-| Newer data, model, limit and the [five decisions](TECHNICAL_DECISIONS.md) | | chose and built them | cross-validation, final test | not yet |
+| Newer data, model, limit and the [six decisions](TECHNICAL_DECISIONS.md) | | chose and built them | cross-validation, final test | not yet |
 | Python code, pages, Dockerfile, checks on GitHub | | wrote them | automatic tests | not yet |
 | [Experiments](experiments.md) and their conclusions | | ran and wrote them | the scripts can be repeated | not yet |
 | Documents, diagrams, screenshots | | made them | links and numbers are tested | not yet |

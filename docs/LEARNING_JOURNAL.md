@@ -20,6 +20,6 @@ Each one takes 5 to 20 minutes and has something to find out.
 
 ## Questions for later
 
-- Which of the [five decisions](TECHNICAL_DECISIONS.md) would I make differently?
+- Which of the [six decisions](TECHNICAL_DECISIONS.md) would I make differently?
 - Which of my assumptions turned out to be wrong?
 - What can I now explain without looking it up?
