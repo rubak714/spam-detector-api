@@ -4,13 +4,12 @@
 model learned from real scams that people reported, runs on one computer, and costs 0 €.
 
 [![CI](https://github.com/rubak714/spam-detector-api/actions/workflows/ci.yml/badge.svg)](https://github.com/rubak714/spam-detector-api/actions/workflows/ci.yml)
-![Python 3.13](docs/assets/badges/python.svg)
-![scikit-learn](docs/assets/badges/scikit-learn.svg)
-![FastAPI](docs/assets/badges/fastapi.svg)
-![Docker Compose](docs/assets/badges/docker.svg)
-![196 tests pass](docs/assets/badges/tests.svg)
-![Messages are not stored](docs/assets/badges/privacy.svg)
-[![License: MIT](docs/assets/badges/license.svg)](LICENSE)
+![Python 3.13](docs/badges/python.svg)
+![scikit-learn](docs/badges/scikit-learn.svg)
+![FastAPI](docs/badges/fastapi.svg)
+![Docker Compose](docs/badges/docker.svg)
+![Messages are not stored](docs/badges/privacy.svg)
+[![License: MIT](docs/badges/license.svg)](LICENSE)
 
 ![Dashboard of the running container with verdicts and test results](docs/screenshots/dashboard.png)
 
@@ -163,18 +162,25 @@ already 87% accurate on them. This table counts what matters instead: how much s
 normal messages are flagged by mistake.
 
 <!-- results:start -->
-| Messages the model has never seen | How many | 2011 data only | With newer data | Likely range |
-|---|---|---|---|---|
-| **🎣 Spam caught** | | | | |
-| Real modern scams that people reported | 2,859 | 1,339 (46.8%) | **2,577 (90.1%)** | 89.0% to 91.2% |
-| Real phishing from public SMS gateways | 1,221 | 891 (73.0%) | **1,092 (89.4%)** | 87.6% to 91.0% |
-| Hard modern scams, invented | 38 | 19 (50.0%) | **25 (65.8%)** | 49.9% to 78.8% |
-| Real spam from 2011 | 120 | 109 (90.8%) | **108 (90.0%)** | 83.3% to 94.2% |
-| **🔕 Normal messages flagged** | | | | |
-| Bank, delivery and code notices, generated | 1,542 | 585 (37.9%) | **0 (0.0%)** | 0.0% to 0.2% |
-| Hard notices that look like scams, invented | 47 | 15 (31.9%) | **4 (8.5%)** | 3.4% to 19.9% |
-| Real personal messages from 2011 | 901 | 2 (0.2%) | **6 (0.7%)** | 0.3% to 1.5% |
-| The same personal messages with a link | 901 | 37 (4.1%) | **16 (1.8%)** | 1.1% to 2.9% |
+<table>
+<tr>
+<th width="300" align="left">Messages the model has never seen</th>
+<th width="90" align="left">How many</th>
+<th width="140" align="left">Old data only</th>
+<th width="150" align="left">With newer data</th>
+<th width="160" align="left">Likely range</th>
+</tr>
+<tr><td colspan="5"><b>🎣 Spam caught</b></td></tr>
+<tr><td>Real modern scams that people reported</td><td>2,859</td><td>1,339 (46.8%)</td><td><b>2,577 (90.1%)</b></td><td>89.0% to 91.2%</td></tr>
+<tr><td>Real phishing from public SMS gateways</td><td>1,221</td><td>891 (73.0%)</td><td><b>1,092 (89.4%)</b></td><td>87.6% to 91.0%</td></tr>
+<tr><td>Hard modern scams, invented</td><td>38</td><td>19 (50.0%)</td><td><b>25 (65.8%)</b></td><td>49.9% to 78.8%</td></tr>
+<tr><td>Real spam from 2011</td><td>120</td><td>109 (90.8%)</td><td><b>108 (90.0%)</b></td><td>83.3% to 94.2%</td></tr>
+<tr><td colspan="5"><b>🔕 Normal messages flagged</b></td></tr>
+<tr><td>Bank, delivery and code notices, generated</td><td>1,542</td><td>585 (37.9%)</td><td><b>0 (0.0%)</b></td><td>0.0% to 0.2%</td></tr>
+<tr><td>Hard notices that look like scams, invented</td><td>47</td><td>15 (31.9%)</td><td><b>4 (8.5%)</b></td><td>3.4% to 19.9%</td></tr>
+<tr><td>Real personal messages from 2011</td><td>901</td><td>2 (0.2%)</td><td><b>6 (0.7%)</b></td><td>0.3% to 1.5%</td></tr>
+<tr><td>The same personal messages with a link</td><td>901</td><td>37 (4.1%)</td><td><b>16 (1.8%)</b></td><td>1.1% to 2.9%</td></tr>
+</table>
 <!-- results:end -->
 
 The training script measures these numbers and another script writes them here, nobody types them. The

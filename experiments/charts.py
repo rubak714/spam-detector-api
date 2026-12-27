@@ -1,4 +1,4 @@
-"""Two small charts as SVG, without a drawing library."""
+"""Small charts as SVG, without a drawing library."""
 
 from pathlib import Path
 
