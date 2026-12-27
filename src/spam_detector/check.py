@@ -2,6 +2,7 @@
 
 import argparse
 
+from .links import link_warnings
 from .model import load_model
 
 
@@ -14,6 +15,7 @@ def describe(model, text: str) -> str:
         lines.append(
             f"{word.score:+6.2f}  {word.text[:30]:30}  {side * round(abs(word.score) * 4)}"
         )
+    lines += [f"\nLook twice: {w['address']} ({w['reason']})" for w in link_warnings(text)]
     return "\n".join(lines)
 
 

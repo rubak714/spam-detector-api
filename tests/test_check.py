@@ -9,3 +9,7 @@ def test_shows_the_verdict_and_every_word(model):
 
 def test_normal_message(model):
     assert describe(model, "Hey Sam, see you at the cafe").startswith("not spam")
+
+
+def test_warns_about_a_strange_address(model):
+    assert "Look twice: bit.ly" in describe(model, "Your parcel: https://bit.ly/x1")
