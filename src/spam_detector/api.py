@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import AfterValidator, BaseModel, Field, StringConstraints
 
+from .links import link_warnings
 from .model import MODEL_PATH, SpamModel, load_model
 from .stats import Stats
 
@@ -55,10 +56,18 @@ class Prediction(BaseModel):
     threshold: float = Field(description="Messages at or above this probability are called spam")
 
 
+class LinkWarning(BaseModel):
+    address: str
+    reason: str
+
+
 class ExplainedPrediction(Prediction):
     spam_words: list[str] = Field(description="Words that pushed towards spam, strongest first")
     baseline: float = Field(description="Log-odds before any word; add word scores for the total")
     words: list[Word]
+    link_warnings: list[LinkWarning] = Field(
+        description="Addresses that deserve a second look. They do not change the label"
+    )
 
 
 class BatchResponse(BaseModel):
@@ -144,6 +153,7 @@ def predict(body: PredictRequest, model: Model, stats: Counter) -> ExplainedPred
         spam_words=spam_words,
         baseline=explanation.baseline,
         words=[Word(**vars(w)) for w in explanation.words],
+        link_warnings=[LinkWarning(**w) for w in link_warnings(body.text)],
     )
 
 

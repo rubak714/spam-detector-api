@@ -122,3 +122,8 @@ def test_message_is_shown_as_text_never_as_html(client, path):
 
 def test_style_sheet_is_served(client):
     assert client.get("/static/style.css").headers["content-type"].startswith("text/css")
+
+
+def test_strange_address_is_reported_beside_the_verdict(client):
+    answer = client.post("/predict", json={"text": "Royal Mail: pay at royalmail-fee.co"}).json()
+    assert [w["address"] for w in answer["link_warnings"]] == ["royalmail-fee.co"]
