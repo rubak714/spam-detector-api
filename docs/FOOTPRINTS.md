@@ -102,7 +102,8 @@ In this order:
 1. **Collect real modern messages**, from volunteers who know what happens with them.
 2. **Move, never delete.** A flagged message goes to a folder that the person can open.
 3. **Let people correct it**, and look at the corrections every week.
-4. **Compare the link with the sender.** A bank does not live at `secure-login.info`.
+4. **Know the real addresses of companies.** A bank does not live at `secure-login.info`, and the link check
+   can only guess that from the words.
 5. **Add login, limits and encryption** in front of the API.
 6. **Watch the share of flagged messages.** If it jumps, either the scammers or the model have changed.
 

@@ -17,14 +17,15 @@
 
 | Message | Verdict | Why |
 |---|---|---|
-| "Royal Mail: We attempted delivery today. Reschedule and pay the £1.10 handling fee: royalmail-redelivery.co" | let through | `.co` is not in the short list of link endings, so the address is read as ordinary words |
+| "Royal Mail: We attempted delivery today. Reschedule and pay the £1.10 handling fee: royalmail-redelivery.co" | let through, with a link warning | the model does not know the ending `.co` and reads the address as ordinary words |
 | "Your parcel is held at the depot. Pay the fee: http://ev.ri-track.com" | let through | too few suspicious words, and a link alone no longer decides |
 | "FedEx: Package 7749 3021 8841 will be delivered Tue by end of day. Reply HELP for help." | flagged | a long number, a parcel and "reply" look like a scam |
 | only a link, `https://www.bbc.co.uk/news/1` | flagged | there are no words that could speak for it |
 
 - **Friendly words help a scammer.** One nice sentence at the end lets 432 of 1,000 caught scams through.
 - **Wrong number scams** start like a real wrong number. Only 38% are caught.
-- **It does not open or check links.** A real and a fake address look the same to it.
+- **The link check sees only the clumsy imitations.** It warned about 1 in 10 real phishing links. An address
+  without any known name gets no warning, and no warning does not mean safe.
 - **English only.** Other languages are judged, but nobody has tested how well.
 - **It does not learn while it runs.** New kinds of scams need new data and new training.
 
@@ -33,7 +34,7 @@
 | Missing | Why it matters | A first step |
 |---|---|---|
 | Real modern messages | see above | a small collection from volunteers who agree to it |
-| Comparing a link with its supposed sender | the strongest clue is not used | a list of real addresses for well-known companies |
+| The real addresses of companies | the link check guesses from the words in the message | a list for the companies that scammers imitate most |
 | A way to report mistakes | nobody notices when the model gets worse | an endpoint for corrections, with a rule for private messages |
 | Login and request limits | anybody who reaches the API can use it | a proxy in front that does both |
 | Encryption | messages could be read on the network | HTTPS in the same proxy |

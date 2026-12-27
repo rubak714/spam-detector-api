@@ -26,12 +26,14 @@ curl localhost:8000/predict -H 'Content-Type: application/json' \
   "threshold": 0.94996,            // spam from here on
   "spam_words": ["09061701461", "call", "claim", "prize", "your"],
   "baseline": -3.5535,
-  "words": [{ "text": "WINNER", "start": 0, "end": 6, "score": 0.96 } /* one for each word */]
+  "words": [{ "text": "WINNER", "start": 0, "end": 6, "score": 0.96 } /* one for each word */],
+  "link_warnings": []
 }
 ```
 
 The numbers are shortened here. `start` and `end` say where a word stands in `text`, so a program can
-mark it. `baseline` plus all scores is the log-odds, and `1 / (1 + e^-logodds)` is the probability.
+mark it. `link_warnings` names addresses that deserve a second look, each with a reason, and never changes the
+label. `baseline` plus all scores is the log-odds, and `1 / (1 + e^-logodds)` is the probability.
 
 ## Many messages
 

@@ -108,7 +108,8 @@ It reads the words. Links help, but most scams are recognised without them.
 The model only knows that there is a link. The link check looks at the address itself. It warns when a short
 link hides where it leads, or when an address only resembles the name in the message, like
 `royalmail-redelivery.co`. The rules were written with one half of the generated notices, and these numbers
-come from the other half and from the other collections.
+come from the other half and from the other collections. The idea itself came from one of the hard scams, so that
+row is the least independent one.
 
 | Messages with an address | How many | Warned | Warned, and missed by the model |
 |---|---:|---:|---:|

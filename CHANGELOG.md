@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0, 27 December 2026
+
+- Added: a link check. It warns about short links and imitated addresses, and never changes the verdict.
+- Changed: the README has the same order as my other projects, a page for a 10-year-old and simpler words.
+- Changed: the badges are files in this repository, so they always load.
+
 ## 1.1.0, 26 December 2026
 
 - Fixed: personal messages with a link were often called spam (10.3%, now 1.8%). The price: phishing from

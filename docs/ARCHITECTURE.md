@@ -14,6 +14,7 @@ The project has two halves. **Learning** happens once, while the container image
 | [`train.py`](../src/spam_detector/train.py) | trains, chooses the limit, tests, writes `reports/metrics.json` |
 | [`model.py`](../src/spam_detector/model.py) | saves and loads the model, explains a verdict word by word |
 | [`api.py`](../src/spam_detector/api.py) | answers requests and shows the three pages |
+| [`links.py`](../src/spam_detector/links.py) | warns about hidden or imitated addresses, beside the verdict |
 | [`stats.py`](../src/spam_detector/stats.py) | counts verdicts for the dashboard, in memory, without the messages |
 | [`check.py`](../src/spam_detector/check.py) | does the same as the API for one message in the terminal |
 
@@ -64,7 +65,8 @@ sequenceDiagram
     A->>S: count one verdict, without the text
     A->>M: which words decided?
     M-->>A: a score for every word
-    A-->>P: verdict, probability, limit, words
+    A->>A: does an address only look like the sender?
+    A-->>P: verdict, probability, limit, words, link warnings
   end
 ```
 

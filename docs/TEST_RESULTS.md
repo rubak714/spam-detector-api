@@ -1,11 +1,11 @@
 # Test results
 
-Run by Claude on 26 December 2026, on Linux in a cloud computer. GitHub repeats the automatic parts on every
+Run by Claude on 27 December 2026, on Linux in a cloud computer. GitHub repeats the automatic parts on every
 push to `main`.
 
 ## Automatic tests
 
-`pytest`: 180 passed, 0 failed. GitHub runs them on Linux and on Windows. They need no download, because they
+`pytest`: 196 passed, 0 failed. GitHub runs them on Linux and on Windows. They need no download, because they
 train on a small invented collection.
 
 | ID | What is checked | Expected | Status |
@@ -20,6 +20,7 @@ train on a small invented collection.
 | U8 | near-copies | never on both sides of the split | pass |
 | U9 | a busy download server | four attempts, then a clear error | pass, one attempt before |
 | U10 | results table in the README | equal to the last training run | pass |
+| U12 | genuine and imitated addresses | only the imitated ones get a warning | pass |
 | U11 | links and jump links in all documents | lead somewhere | pass |
 
 ## The model
