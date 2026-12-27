@@ -1,6 +1,6 @@
 # Experiments
 
-Every question here got a script instead of an opinion. All of them use real scam reports that were
+Every question here got a script instead of an opinion. Most of them use real scam reports that were
 used neither for training nor for the final test, so trying things out does not spoil the results.
 
 ## Can a scammer disguise the words?
@@ -100,6 +100,28 @@ that test worthless.
 | without links and phone numbers | 88.2% |
 
 It reads the words. Links help, but most scams are recognised without them.
+
+## Can the address give a scam away?
+
+`python experiments/link_check.py`
+
+The model only knows that there is a link. The link check looks at the address itself. It warns when a short
+link hides where it leads, or when an address only resembles the name in the message, like
+`royalmail-redelivery.co`. The rules were written with one half of the generated notices, and these numbers
+come from the other half and from the other collections.
+
+| Messages with an address | How many | Warned | Warned, and missed by the model |
+|---|---:|---:|---:|
+| Generated imitations of notices | 998 | 797 (79.9%) | 435 |
+| Real phishing from SMS gateways | 1,221 | 130 (10.6%) | 8 |
+| Hard scams, invented | 30 | 15 (50.0%) | 5 |
+| Generated genuine notices | 586 | 6 (1.0%) | not a scam |
+| Hard genuine notices, invented | 10 | 0 | not a scam |
+| Real personal messages from 2011 | 207 | 0 | not a scam |
+
+**Look at the second row.** On generated scams the check looks brilliant. On real phishing it helps only one
+time in ten, because many real scammers use an address that has nothing to do with the name. So it is a hint
+beside the verdict, and it never changes the verdict.
 
 ## When it says 90%, is it 90%?
 
