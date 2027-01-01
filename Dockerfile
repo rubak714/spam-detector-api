@@ -1,4 +1,4 @@
-FROM python:3.13-slim AS build
+FROM python:3.15-slim AS build
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
@@ -7,13 +7,13 @@ COPY src ./src
 RUN pip install --no-cache-dir --no-deps --prefix=/install .
 
 # The model is trained in the image that serves it, so library versions always match.
-FROM python:3.13-slim AS train
+FROM python:3.15-slim AS train
 WORKDIR /app
 COPY --from=build /install /usr/local
 COPY data ./data
 RUN python -m spam_detector.data && python -m spam_detector.train
 
-FROM python:3.13-slim
+FROM python:3.15-slim
 WORKDIR /app
 COPY --from=build /install /usr/local
 COPY --from=train /app/models ./models
